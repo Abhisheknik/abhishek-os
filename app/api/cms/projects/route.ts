@@ -24,9 +24,12 @@ export async function POST(request: Request) {
   if (!checkOwnerAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json() as Record<string, unknown>;
+  const rawId = typeof body.id === "string" ? body.id.trim() : "";
+  const rawName = typeof body.name === "string" ? body.name.trim() : "";
+  const id = rawId || rawName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `project-${Date.now()}`;
   const sb = adminClient();
 
-  const { error } = await sb.from("portfolio_projects").upsert({ ...body, updated_at: new Date().toISOString() });
+  const { error } = await sb.from("portfolio_projects").upsert({ ...body, id, updated_at: new Date().toISOString() });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

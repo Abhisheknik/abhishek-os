@@ -69,16 +69,17 @@ interface Props {
 
 export default function ProjectCards({ onOpen, projects }: Props) {
   const all = projects ?? portfolio.projects;
-  const featured = all.find((p) => "featured" in p && p.featured);
+  const featuredList = all.filter((p) => "featured" in p && p.featured);
   const rest = all.filter((p) => !("featured" in p && p.featured));
 
   return (
     <div className="mt-2 space-y-3">
-      {/* ── Featured hero card ── */}
-      {featured && (() => {
+      {/* ── Featured hero cards ── */}
+      {featuredList.map((featured) => {
         const acc = PROJECT_ACCENT[featured.id] ?? PROJECT_ACCENT["multi-agent-support"];
+        const meta = PROJECT_META[featured.id];
         return (
-          <FadeUp>
+          <FadeUp key={featured.id || featured.name}>
             <button
               onClick={() => onOpen(featured.id)}
               className="w-full text-left rounded-xl border overflow-hidden group transition-all"
@@ -110,26 +111,30 @@ export default function ProjectCards({ onOpen, projects }: Props) {
                         style={{ color: acc.color, borderColor: `${acc.color}50`, backgroundColor: `${acc.color}15` }}>
                         FEATURED PROJECT
                       </span>
-                      <span className="flex items-center gap-1 text-[9px] text-[#4ade80] tracking-widest">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] pulse" /> LIVE
-                      </span>
+                      {"live" in featured && featured.live && (
+                        <span className="flex items-center gap-1 text-[9px] text-[#4ade80] tracking-widest">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] pulse" /> LIVE
+                        </span>
+                      )}
                     </div>
                     <h3 className="text-lg font-bold text-[var(--text)] leading-tight max-w-lg">{featured.name}</h3>
                   </div>
 
                   {/* Impact metrics */}
-                  <div className="flex gap-3 shrink-0">
-                    {[["75%", "token saved"], ["4", "agent rounds"], ["3", "LLM providers"]].map(([val, label]) => (
-                      <div key={label} className="text-center">
-                        <div className="text-base font-bold" style={{ color: acc.color }}>{val}</div>
-                        <div className="text-[9px] text-[var(--muted)] leading-tight">{label}</div>
-                      </div>
-                    ))}
-                  </div>
+                  {meta && (
+                    <div className="flex gap-3 shrink-0">
+                      {meta.metrics.map(([val, label]) => (
+                        <div key={label} className="text-center">
+                          <div className="text-base font-bold" style={{ color: acc.color }}>{val}</div>
+                          <div className="text-[9px] text-[var(--muted)] leading-tight">{label}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Architecture flow */}
-                <PipelineFlow nodes={PROJECT_META["multi-agent-support"].flow} color={acc.color} />
+                {meta && <PipelineFlow nodes={meta.flow} color={acc.color} />}
               </div>
 
               {/* Body */}
@@ -137,8 +142,8 @@ export default function ProjectCards({ onOpen, projects }: Props) {
                 <p className="text-xs leading-6 text-[var(--muted)] mb-4 max-w-2xl">{featured.description}</p>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {featured.tags.map((t) => (
-                      <span key={t} className="rounded border px-2 py-0.5 text-[10px]"
+                    {featured.tags.map((t, idx) => (
+                      <span key={`${t}-${idx}`} className="rounded border px-2 py-0.5 text-[10px]"
                         style={{ borderColor: `${acc.color}30`, color: acc.color, backgroundColor: `${acc.color}10` }}>
                         {t}
                       </span>
@@ -168,15 +173,15 @@ export default function ProjectCards({ onOpen, projects }: Props) {
             </button>
           </FadeUp>
         );
-      })()}
+      })}
 
       {/* ── Other projects — same visual weight as featured ── */}
       <Stagger className="space-y-3" staggerDelay={0.08}>
-        {rest.map((p) => {
+        {rest.map((p, i) => {
           const acc  = PROJECT_ACCENT[p.id] ?? { color: "#38bdf8", bg: "rgba(56,189,248,0.06)", glow: "rgba(56,189,248,0.12)" };
           const meta = PROJECT_META[p.id];
           return (
-            <StaggerItem key={p.id}>
+            <StaggerItem key={`${p.id}-${i}`}>
               <button
                 onClick={() => onOpen(p.id)}
                 className="w-full text-left rounded-xl border overflow-hidden transition-all"
@@ -232,8 +237,8 @@ export default function ProjectCards({ onOpen, projects }: Props) {
                   <p className="text-xs leading-6 text-[var(--muted)] mb-4 max-w-2xl">{p.description}</p>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
-                      {p.tags.map((t) => (
-                        <span key={t} className="rounded border px-2 py-0.5 text-[10px]"
+                      {p.tags.map((t, idx) => (
+                        <span key={`${t}-${idx}`} className="rounded border px-2 py-0.5 text-[10px]"
                           style={{ borderColor: `${acc.color}30`, color: acc.color, backgroundColor: `${acc.color}10` }}>
                           {t}
                         </span>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { portfolio as staticData } from "@/data/portfolio";
 
 type PortfolioData = typeof staticData;
@@ -8,8 +8,9 @@ export function usePortfolioData() {
   const [data, setData] = useState<PortfolioData>(staticData);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetch("/api/portfolio")
+  const refresh = useCallback(() => {
+    setLoading(true);
+    fetch("/api/portfolio", { cache: "no-store" })
       .then((r) => r.json())
       .then((json: { empty?: boolean; profile?: Partial<PortfolioData["profile"]>; projects?: PortfolioData["projects"]; experience?: PortfolioData["experience"]; certifications?: PortfolioData["certifications"] }) => {
         if (!json.empty) {
@@ -26,5 +27,9 @@ export function usePortfolioData() {
       .finally(() => setLoading(false));
   }, []);
 
-  return { data, loading };
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  return { data, loading, refresh };
 }

@@ -8,21 +8,23 @@ import ProjectDetail from "./ProjectDetail";
 
 interface ProjectsViewProps {
   initialProjectId?: string | null;
+  projects?: typeof portfolio.projects;
 }
 
-const ALL_TAGS = Array.from(new Set(portfolio.projects.flatMap((p) => [...p.tags])));
+export default function ProjectsView({ initialProjectId, projects }: ProjectsViewProps) {
+  const allProjects = projects ?? portfolio.projects;
+  const allTags = Array.from(new Set(allProjects.flatMap((p) => [...p.tags])));
 
-export default function ProjectsView({ initialProjectId }: ProjectsViewProps) {
   const [selected, setSelected] = useState<Project | null>(
-    initialProjectId ? (portfolio.projects.find((p) => p.id === initialProjectId) ?? null) as Project | null : null
+    initialProjectId ? (allProjects.find((p) => p.id === initialProjectId) ?? null) as Project | null : null
   );
   const [activeTag, setActiveTag] = useState<string | null>(null);
 
   const filtered = activeTag
-    ? portfolio.projects.filter((p) =>
+    ? allProjects.filter((p) =>
         p.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase())
       )
-    : portfolio.projects;
+    : allProjects;
 
   if (selected) {
     return <ProjectDetail project={selected} onBack={() => setSelected(null)} />;
@@ -39,7 +41,7 @@ export default function ProjectsView({ initialProjectId }: ProjectsViewProps) {
         >
           ALL
         </button>
-        {ALL_TAGS.map((tag) => (
+        {allTags.map((tag) => (
           <button
             key={tag}
             onClick={() => setActiveTag(activeTag === tag ? null : tag)}
@@ -57,7 +59,7 @@ export default function ProjectsView({ initialProjectId }: ProjectsViewProps) {
       <div className="grid gap-4 md:grid-cols-2">
         {(filtered as unknown as Project[]).map((p, i) => (
           <motion.button
-            key={p.id}
+            key={`${p.id}-${i}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: i * 0.07 }}
@@ -71,8 +73,8 @@ export default function ProjectsView({ initialProjectId }: ProjectsViewProps) {
             <div className="text-lg font-semibold">{p.name}</div>
             <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{p.description}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {p.tags.map((t) => (
-                <Badge key={t} variant="muted">{t}</Badge>
+              {p.tags.map((t, idx) => (
+                <Badge key={`${t}-${idx}`} variant="muted">{t}</Badge>
               ))}
             </div>
           </motion.button>

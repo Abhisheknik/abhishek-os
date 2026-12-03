@@ -83,7 +83,7 @@ export default function Home() {
   const [showExplore, setShowExplore] = useState(false);
   const [ownerOpen, setOwnerOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
-  const { data: liveData } = usePortfolioData();
+  const { data: liveData, refresh } = usePortfolioData();
 
   useEffect(() => {
     const onScroll = () => {
@@ -265,7 +265,7 @@ export default function Home() {
               {view === "lab"       && <AgentLab onNavigate={handleNavigate} />}
               {view === "terminal"  && <TerminalView />}
               {view === "network"   && <AgentNetwork />}
-              {view === "projects"  && <ProjectsView initialProjectId={activeProjectId} />}
+              {view === "projects"  && <ProjectsView initialProjectId={activeProjectId} projects={liveData.projects} />}
               {view === "challenge" && <ChallengeMe />}
               {view === "hire"      && <HireMe />}
             </div>
@@ -374,7 +374,7 @@ export default function Home() {
       </footer>
 
       {/* ── Owner Protocol Modal ── */}
-      <OwnerProtocol open={ownerOpen} onClose={() => setOwnerOpen(false)} />
+      <OwnerProtocol open={ownerOpen} onClose={() => { setOwnerOpen(false); refresh(); }} />
     </main>
   );
 }

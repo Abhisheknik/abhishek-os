@@ -9,10 +9,10 @@ import type { LucideIcon } from "lucide-react";
 type NodeKey = "BACKEND" | "AI / LLM" | "CLOUD" | "TOOLS";
 
 const NODES: { key: NodeKey; icon: LucideIcon; skills: readonly string[] }[] = [
-  { key: "BACKEND", icon: Cpu, skills: [...portfolio.skills.Backend, ...portfolio.skills.Languages] },
-  { key: "AI / LLM", icon: Bot, skills: portfolio.skills.AI },
-  { key: "CLOUD", icon: Cloud, skills: portfolio.skills["Cloud & DevOps"] },
-  { key: "TOOLS", icon: Wrench, skills: portfolio.skills["Testing & Tools"] },
+  { key: "BACKEND", icon: Cpu, skills: [...portfolio.skills.Backend, ...portfolio.skills["Databases & Search"]] },
+  { key: "AI / LLM", icon: Bot, skills: portfolio.skills["Integrations & AI"] },
+  { key: "CLOUD", icon: Cloud, skills: portfolio.skills["Cloud, DevOps & Security"] },
+  { key: "TOOLS", icon: Wrench, skills: portfolio.skills.Frontend },
 ];
 
 export default function AgentNetwork() {

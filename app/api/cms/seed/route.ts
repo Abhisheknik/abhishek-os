@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     });
     if (profileErr) errors.profile = profileErr.message;
 
-    // Seed projects
+    // Seed projects (store editorial fields in tech._editorial for schema compatibility)
     const projects = portfolio.projects.map((p, i) => ({
       id: p.id,
       name: p.name,
@@ -43,7 +43,17 @@ export async function POST(request: Request) {
       description: p.description,
       details: [...p.details],
       architecture: [...p.architecture],
-      tech: { ...p.tech },
+      tech: {
+        ...p.tech,
+        _editorial: {
+          badge: "badge" in p ? p.badge : undefined,
+          subtitle: "subtitle" in p ? p.subtitle : undefined,
+          metric: "metric" in p ? p.metric : undefined,
+          problem: "problem" in p ? p.problem : undefined,
+          solution: "solution" in p ? p.solution : undefined,
+          impact: "impact" in p ? p.impact : undefined,
+        },
+      },
       sort_order: i,
     }));
     const { error: projectsErr } = await sb.from("portfolio_projects").upsert(projects);
@@ -75,11 +85,31 @@ export async function POST(request: Request) {
     const { error: certsErr } = await sb.from("portfolio_certifications").upsert(certs, { onConflict: "name" });
     if (certsErr) errors.certifications = certsErr.message;
 
+    // Seed personal entries (optional if table exists)
+    const personal = portfolio.personalEntries.map((entry, i) => ({
+      id: entry.id,
+      title: entry.title,
+      badge: entry.badge,
+      meta: entry.meta,
+      verse: entry.verse ?? null,
+      verse_author: entry.verseAuthor ?? null,
+      verse_translation: entry.verseTranslation ?? null,
+      story: entry.story,
+      footer_left: entry.footerLeft,
+      footer_right: entry.footerRight,
+      accent: entry.accent,
+      sort_order: i,
+    }));
+    await sb.from("portfolio_personal").upsert(personal);
+
     if (Object.keys(errors).length > 0) {
       return NextResponse.json({ ok: false, errors }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, seeded: { projects: projects.length, experience: experience.length, certs: certs.length } });
+    return NextResponse.json({
+      ok: true,
+      seeded: { projects: projects.length, experience: experience.length, certs: certs.length, personal: personal.length },
+    });
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }

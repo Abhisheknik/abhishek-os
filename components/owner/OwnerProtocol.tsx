@@ -1,666 +1,873 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Command, X, LogOut, Save, Plus, Trash2, Edit2, Database, ChevronRight, Check, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import type { EditorialProject } from "@/hooks/usePortfolioData";
+import type { PersonalEntry } from "@/data/portfolio";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface CmsProfile {
-  name: string; title: string; tagline: string;
-  location: string; email: string; summary: string;
-}
-
-interface CmsProject {
-  id: string; name: string; featured: boolean;
-  live: string; github: string; tags: string;
-  description: string; details: string; sort_order: number;
-}
-
-interface CmsExperience {
-  id: string; company: string; role: string;
-  period: string; location: string; highlights: string; sort_order: number;
-}
-
-interface CmsCert {
-  id: string; name: string; issuer: string;
-  code: string; issued: string; expires: string; sort_order: number;
-}
-
-type Section = "profile" | "projects" | "experience" | "certifications";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function authHeaders(phrase: string) {
-  return { "Content-Type": "application/json", Authorization: `Bearer ${phrase}` };
-}
-
-// ─── Small UI atoms ───────────────────────────────────────────────────────────
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <div className="mb-1 text-[10px] tracking-widest text-[var(--muted)] uppercase">{label}</div>
-      {children}
-    </label>
-  );
-}
-
-function Input({ value, onChange, placeholder, type = "text" }: {
-  value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
-}) {
-  return (
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent)] transition-colors"
-    />
-  );
-}
-
-function Textarea({ value, onChange, placeholder, rows = 4 }: {
-  value: string; onChange: (v: string) => void; placeholder?: string; rows?: number;
-}) {
-  return (
-    <textarea
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      rows={rows}
-      className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
-    />
-  );
-}
-
-type SaveState = "idle" | "saving" | "saved" | "error";
-
-function SaveBtn({ state, onClick }: { state: SaveState; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={state === "saving"}
-      className="flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
-      style={{
-        backgroundColor: state === "saved" ? "rgba(74,222,128,0.15)" : state === "error" ? "rgba(248,113,113,0.15)" : "var(--accent-soft)",
-        color: state === "saved" ? "#4ade80" : state === "error" ? "#f87171" : "var(--accent)",
-        border: `1px solid ${state === "saved" ? "rgba(74,222,128,0.3)" : state === "error" ? "rgba(248,113,113,0.3)" : "var(--accent)"}`,
-      }}
-    >
-      {state === "saving" ? <><span className="animate-spin">↻</span> Saving…</> :
-       state === "saved"  ? <><Check size={12} /> Saved</> :
-       state === "error"  ? <><AlertCircle size={12} /> Error</> :
-                            <><Save size={12} /> Save</>}
-    </button>
-  );
-}
-
-// ─── Profile Editor ───────────────────────────────────────────────────────────
-
-function ProfileEditor({ phrase }: { phrase: string }) {
-  const [form, setForm] = useState<CmsProfile>({ name: "", title: "", tagline: "", location: "", email: "", summary: "" });
-  const [state, setState] = useState<SaveState>("idle");
-
-  useEffect(() => {
-    fetch("/api/cms/profile")
-      .then((r) => r.json())
-      .then((d: Partial<CmsProfile>) => { if (d && d.name) setForm(d as CmsProfile); })
-      .catch(() => {});
-  }, []);
-
-  const set = (key: keyof CmsProfile) => (v: string) => setForm((f) => ({ ...f, [key]: v }));
-
-  const save = async () => {
-    setState("saving");
-    try {
-      const r = await fetch("/api/cms/profile", { method: "POST", headers: authHeaders(phrase), body: JSON.stringify(form) });
-      setState(r.ok ? "saved" : "error");
-      setTimeout(() => setState("idle"), 2500);
-    } catch { setState("error"); setTimeout(() => setState("idle"), 2500); }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold text-[var(--text)]">Profile</div>
-        <SaveBtn state={state} onClick={save} />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Name"><Input value={form.name} onChange={set("name")} placeholder="Abhishek Nikam" /></Field>
-        <Field label="Title"><Input value={form.title} onChange={set("title")} placeholder="Backend Engineer" /></Field>
-        <Field label="Tagline"><Input value={form.tagline} onChange={set("tagline")} placeholder="AI · Systems · Cloud" /></Field>
-        <Field label="Location"><Input value={form.location} onChange={set("location")} placeholder="Pune, Maharashtra" /></Field>
-        <Field label="Email"><Input value={form.email} onChange={set("email")} type="email" placeholder="you@example.com" /></Field>
-      </div>
-      <Field label="Summary">
-        <Textarea value={form.summary} onChange={set("summary")} rows={4} placeholder="Short bio / summary…" />
-      </Field>
-    </div>
-  );
-}
-
-// ─── Projects Editor ──────────────────────────────────────────────────────────
-
-const BLANK_PROJECT: CmsProject = { id: "", name: "", featured: false, live: "", github: "", tags: "", description: "", details: "", sort_order: 0 };
-
-function ProjectsEditor({ phrase }: { phrase: string }) {
-  const [list, setList] = useState<CmsProject[]>([]);
-  const [editing, setEditing] = useState<CmsProject | null>(null);
-  const [state, setState] = useState<SaveState>("idle");
-
-  const load = useCallback(() => {
-    fetch("/api/cms/projects").then((r) => r.json()).then((d: unknown[]) => {
-      if (Array.isArray(d)) {
-        setList(d.map((raw) => {
-          const p = raw as Record<string, unknown>;
-          return {
-            id: String(p.id ?? ""), name: String(p.name ?? ""), featured: Boolean(p.featured),
-            live: String(p.live ?? ""), github: String(p.github ?? ""),
-            tags: Array.isArray(p.tags) ? (p.tags as string[]).join(", ") : String(p.tags ?? ""),
-            description: String(p.description ?? ""),
-            details: Array.isArray(p.details) ? (p.details as string[]).join("\n") : String(p.details ?? ""),
-            sort_order: Number(p.sort_order ?? 0),
-          };
-        }));
-      }
-    }).catch(() => {});
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const save = async () => {
-    if (!editing) return;
-    setState("saving");
-    try {
-      const payload = {
-        ...editing,
-        tags: editing.tags.split(",").map((t) => t.trim()).filter(Boolean),
-        details: editing.details.split("\n").map((d) => d.trim()).filter(Boolean),
-        architecture: [],
-        tech: {},
-      };
-      const r = await fetch("/api/cms/projects", { method: "POST", headers: authHeaders(phrase), body: JSON.stringify(payload) });
-      setState(r.ok ? "saved" : "error");
-      if (r.ok) { load(); setTimeout(() => { setState("idle"); setEditing(null); }, 1200); }
-      else setTimeout(() => setState("idle"), 2500);
-    } catch { setState("error"); setTimeout(() => setState("idle"), 2500); }
-  };
-
-  const del = async (id: string) => {
-    if (!confirm("Delete this project?")) return;
-    await fetch(`/api/cms/projects?id=${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders(phrase) });
-    load();
-  };
-
-  const setF = (key: keyof CmsProject) => (v: string | boolean) =>
-    setEditing((e) => e ? { ...e, [key]: v } : e);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold text-[var(--text)]">Projects</div>
-        <button
-          onClick={() => setEditing({ ...BLANK_PROJECT })}
-          className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
-        >
-          <Plus size={11} /> Add Project
-        </button>
-      </div>
-
-      {/* List */}
-      {!editing && (
-        <div className="space-y-2">
-          {list.map((p) => (
-            <div key={p.id} className="flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-[var(--text)]">{p.name || "(untitled)"}</div>
-                <div className="text-[10px] text-[var(--muted)]">{p.id}{p.featured ? " · Featured" : ""}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setEditing(p)} className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--text)] transition-colors"><Edit2 size={12} /></button>
-                <button onClick={() => del(p.id)} className="rounded p-1.5 text-[var(--muted)] hover:text-red-400 transition-colors"><Trash2 size={12} /></button>
-              </div>
-            </div>
-          ))}
-          {list.length === 0 && <div className="text-xs text-[var(--muted)] py-4 text-center">No projects yet. Seed Supabase first or add manually.</div>}
-        </div>
-      )}
-
-      {/* Edit form */}
-      {editing && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="ID (slug)"><Input value={editing.id} onChange={setF("id") as (v: string) => void} placeholder="my-project" /></Field>
-            <Field label="Name"><Input value={editing.name} onChange={setF("name") as (v: string) => void} placeholder="My Project" /></Field>
-            <Field label="Live URL"><Input value={editing.live} onChange={setF("live") as (v: string) => void} placeholder="https://…" /></Field>
-            <Field label="GitHub URL"><Input value={editing.github} onChange={setF("github") as (v: string) => void} placeholder="https://github.com/…" /></Field>
-            <Field label="Tags (comma-separated)"><Input value={editing.tags} onChange={setF("tags") as (v: string) => void} placeholder="React, TypeScript, …" /></Field>
-            <Field label="Sort order"><Input value={String(editing.sort_order)} onChange={(v) => setEditing((e) => e ? { ...e, sort_order: parseInt(v) || 0 } : e)} placeholder="0" /></Field>
-          </div>
-          <Field label="Description"><Textarea value={editing.description} onChange={setF("description") as (v: string) => void} rows={2} placeholder="Short project description…" /></Field>
-          <Field label="Details (one per line)"><Textarea value={editing.details} onChange={setF("details") as (v: string) => void} rows={4} placeholder={"Built with X\nAchieved Y\nUsed Z"} /></Field>
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
-              <input type="checkbox" checked={editing.featured} onChange={(e) => setF("featured")(e.target.checked)} className="accent-[var(--accent)]" />
-              Featured project
-            </label>
-          </div>
-          <div className="flex items-center gap-2 pt-1">
-            <SaveBtn state={state} onClick={save} />
-            <button onClick={() => setEditing(null)} className="text-xs text-[var(--muted)] hover:text-[var(--text)] px-3 py-2 transition-colors">Cancel</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Experience Editor ────────────────────────────────────────────────────────
-
-const BLANK_EXP: CmsExperience = { id: "", company: "", role: "", period: "", location: "", highlights: "", sort_order: 0 };
-
-function ExperienceEditor({ phrase }: { phrase: string }) {
-  const [list, setList] = useState<CmsExperience[]>([]);
-  const [editing, setEditing] = useState<CmsExperience | null>(null);
-  const [state, setState] = useState<SaveState>("idle");
-
-  const load = useCallback(() => {
-    fetch("/api/cms/experience").then((r) => r.json()).then((d: unknown[]) => {
-      if (Array.isArray(d)) {
-        setList(d.map((raw) => {
-          const e = raw as Record<string, unknown>;
-          return {
-            id: String(e.id ?? ""), company: String(e.company ?? ""), role: String(e.role ?? ""),
-            period: String(e.period ?? ""), location: String(e.location ?? ""),
-            highlights: Array.isArray(e.highlights) ? (e.highlights as string[]).join("\n") : String(e.highlights ?? ""),
-            sort_order: Number(e.sort_order ?? 0),
-          };
-        }));
-      }
-    }).catch(() => {});
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const save = async () => {
-    if (!editing) return;
-    setState("saving");
-    try {
-      const payload: Record<string, unknown> = {
-        ...editing,
-        highlights: editing.highlights.split("\n").map((h) => h.trim()).filter(Boolean),
-      };
-      if (!payload.id) delete payload.id;
-      const r = await fetch("/api/cms/experience", { method: "POST", headers: authHeaders(phrase), body: JSON.stringify(payload) });
-      setState(r.ok ? "saved" : "error");
-      if (r.ok) { load(); setTimeout(() => { setState("idle"); setEditing(null); }, 1200); }
-      else setTimeout(() => setState("idle"), 2500);
-    } catch { setState("error"); setTimeout(() => setState("idle"), 2500); }
-  };
-
-  const del = async (id: string) => {
-    if (!confirm("Delete this entry?")) return;
-    await fetch(`/api/cms/experience?id=${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders(phrase) });
-    load();
-  };
-
-  const setF = (key: keyof CmsExperience) => (v: string) => setEditing((e) => e ? { ...e, [key]: v } : e);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold text-[var(--text)]">Experience</div>
-        <button onClick={() => setEditing({ ...BLANK_EXP })} className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors">
-          <Plus size={11} /> Add Entry
-        </button>
-      </div>
-
-      {!editing && (
-        <div className="space-y-2">
-          {list.map((e) => (
-            <div key={e.id} className="flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-[var(--text)]">{e.company}</div>
-                <div className="text-[10px] text-[var(--muted)]">{e.role} · {e.period}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setEditing(e)} className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--text)] transition-colors"><Edit2 size={12} /></button>
-                <button onClick={() => del(e.id)} className="rounded p-1.5 text-[var(--muted)] hover:text-red-400 transition-colors"><Trash2 size={12} /></button>
-              </div>
-            </div>
-          ))}
-          {list.length === 0 && <div className="text-xs text-[var(--muted)] py-4 text-center">No entries. Seed Supabase or add manually.</div>}
-        </div>
-      )}
-
-      {editing && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Company"><Input value={editing.company} onChange={setF("company")} placeholder="Company Name" /></Field>
-            <Field label="Role"><Input value={editing.role} onChange={setF("role")} placeholder="Software Engineer" /></Field>
-            <Field label="Period"><Input value={editing.period} onChange={setF("period")} placeholder="Jan 2024 – Present" /></Field>
-            <Field label="Location"><Input value={editing.location} onChange={setF("location")} placeholder="Remote / City" /></Field>
-          </div>
-          <Field label="Highlights (one per line)">
-            <Textarea value={editing.highlights} onChange={setF("highlights")} rows={5} placeholder={"Built X achieving Y\nOwned Z component\nIncreased performance by N%"} />
-          </Field>
-          <div className="flex items-center gap-2 pt-1">
-            <SaveBtn state={state} onClick={save} />
-            <button onClick={() => setEditing(null)} className="text-xs text-[var(--muted)] hover:text-[var(--text)] px-3 py-2 transition-colors">Cancel</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Certifications Editor ────────────────────────────────────────────────────
-
-const BLANK_CERT: CmsCert = { id: "", name: "", issuer: "", code: "", issued: "", expires: "", sort_order: 0 };
-
-function CertificationsEditor({ phrase }: { phrase: string }) {
-  const [list, setList] = useState<CmsCert[]>([]);
-  const [editing, setEditing] = useState<CmsCert | null>(null);
-  const [state, setState] = useState<SaveState>("idle");
-
-  const load = useCallback(() => {
-    fetch("/api/cms/certifications").then((r) => r.json()).then((d: unknown[]) => {
-      if (Array.isArray(d)) {
-        setList(d.map((raw) => {
-          const c = raw as Record<string, unknown>;
-          return {
-            id: String(c.id ?? ""), name: String(c.name ?? ""), issuer: String(c.issuer ?? ""),
-            code: String(c.code ?? ""), issued: String(c.issued ?? ""),
-            expires: String(c.expires ?? ""), sort_order: Number(c.sort_order ?? 0),
-          };
-        }));
-      }
-    }).catch(() => {});
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const save = async () => {
-    if (!editing) return;
-    setState("saving");
-    try {
-      const payload: Record<string, unknown> = { ...editing };
-      if (!payload.id) delete payload.id;
-      const r = await fetch("/api/cms/certifications", { method: "POST", headers: authHeaders(phrase), body: JSON.stringify(payload) });
-      setState(r.ok ? "saved" : "error");
-      if (r.ok) { load(); setTimeout(() => { setState("idle"); setEditing(null); }, 1200); }
-      else setTimeout(() => setState("idle"), 2500);
-    } catch { setState("error"); setTimeout(() => setState("idle"), 2500); }
-  };
-
-  const del = async (id: string) => {
-    if (!confirm("Delete this certification?")) return;
-    await fetch(`/api/cms/certifications?id=${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders(phrase) });
-    load();
-  };
-
-  const setF = (key: keyof CmsCert) => (v: string) => setEditing((e) => e ? { ...e, [key]: v } : e);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold text-[var(--text)]">Certifications</div>
-        <button onClick={() => setEditing({ ...BLANK_CERT })} className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors">
-          <Plus size={11} /> Add Cert
-        </button>
-      </div>
-
-      {!editing && (
-        <div className="space-y-2">
-          {list.map((c) => (
-            <div key={c.id} className="flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-[var(--text)]">{c.name}</div>
-                <div className="text-[10px] text-[var(--muted)]">{c.issuer}{c.code ? ` · ${c.code}` : ""}{c.issued ? ` · ${c.issued}` : ""}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setEditing(c)} className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--text)] transition-colors"><Edit2 size={12} /></button>
-                <button onClick={() => del(c.id)} className="rounded p-1.5 text-[var(--muted)] hover:text-red-400 transition-colors"><Trash2 size={12} /></button>
-              </div>
-            </div>
-          ))}
-          {list.length === 0 && <div className="text-xs text-[var(--muted)] py-4 text-center">No certifications. Seed Supabase or add manually.</div>}
-        </div>
-      )}
-
-      {editing && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Name"><Input value={editing.name} onChange={setF("name")} placeholder="AWS Certified Developer" /></Field>
-            <Field label="Issuer"><Input value={editing.issuer} onChange={setF("issuer")} placeholder="Amazon Web Services" /></Field>
-            <Field label="Code"><Input value={editing.code} onChange={setF("code")} placeholder="DVA-C02" /></Field>
-            <Field label="Issued"><Input value={editing.issued} onChange={setF("issued")} placeholder="Jan 2025" /></Field>
-            <Field label="Expires"><Input value={editing.expires} onChange={setF("expires")} placeholder="Jan 2028" /></Field>
-          </div>
-          <div className="flex items-center gap-2 pt-1">
-            <SaveBtn state={state} onClick={save} />
-            <button onClick={() => setEditing(null)} className="text-xs text-[var(--muted)] hover:text-[var(--text)] px-3 py-2 transition-colors">Cancel</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Dashboard ────────────────────────────────────────────────────────────────
-
-const SECTIONS: { id: Section; label: string }[] = [
-  { id: "profile",         label: "Profile" },
-  { id: "projects",        label: "Projects" },
-  { id: "experience",      label: "Experience" },
-  { id: "certifications",  label: "Certifications" },
-];
-
-function Dashboard({ phrase, onSignOut }: { phrase: string; onSignOut: () => void }) {
-  const [section, setSection] = useState<Section>("profile");
-  const [seedState, setSeedState] = useState<"idle" | "seeding" | "done" | "error">("idle");
-
-  const seed = async () => {
-    if (!confirm("This will overwrite Supabase data with the static portfolio data. Continue?")) return;
-    setSeedState("seeding");
-    try {
-      const r = await fetch("/api/cms/seed", { method: "POST", headers: authHeaders(phrase) });
-      setSeedState(r.ok ? "done" : "error");
-      setTimeout(() => setSeedState("idle"), 3000);
-    } catch { setSeedState("error"); setTimeout(() => setSeedState("idle"), 3000); }
-  };
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2 text-xs tracking-widest text-[var(--accent)]">
-          <Command size={13} /> ABHISHEK.OS // OWNER PROTOCOL
-        </div>
-        <button onClick={onSignOut} className="flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--text)] transition-colors">
-          <LogOut size={12} /> Sign out
-        </button>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-4 flex-1 min-h-0">
-        {/* Sidebar */}
-        <div className="sm:w-40 shrink-0">
-          <div className="space-y-0.5">
-            {SECTIONS.map(({ id, label }) => (
-              <button
-                key={id}
-                onClick={() => setSection(id)}
-                className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors text-left"
-                style={{
-                  backgroundColor: section === id ? "var(--accent-soft)" : "transparent",
-                  color: section === id ? "var(--accent)" : "var(--muted)",
-                }}
-              >
-                {label}
-                {section === id && <ChevronRight size={10} />}
-              </button>
-            ))}
-          </div>
-
-          {/* Seed button */}
-          <div className="mt-4 pt-4 border-t border-[var(--border)]">
-            <button
-              onClick={seed}
-              disabled={seedState === "seeding"}
-              className="w-full flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-[10px] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors disabled:opacity-50"
-            >
-              <Database size={10} />
-              {seedState === "seeding" ? "Seeding…" :
-               seedState === "done"    ? "✓ Seeded!" :
-               seedState === "error"   ? "Error" :
-               "Seed Supabase"}
-            </button>
-            <div className="mt-1.5 text-[9px] text-[var(--dim)] leading-4">Populates DB with current static data</div>
-          </div>
-        </div>
-
-        {/* Main content */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={section}
-              initial={{ opacity: 0, x: 8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.15 }}
-            >
-              {section === "profile"        && <ProfileEditor phrase={phrase} />}
-              {section === "projects"       && <ProjectsEditor phrase={phrase} />}
-              {section === "experience"     && <ExperienceEditor phrase={phrase} />}
-              {section === "certifications" && <CertificationsEditor phrase={phrase} />}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Root modal ───────────────────────────────────────────────────────────────
-
-interface OwnerProtocolProps {
+interface Props {
   open: boolean;
   onClose: () => void;
+  projects: EditorialProject[];
+  personalEntries: PersonalEntry[];
+  onRefresh: () => void;
+  onToast: (msg: string) => void;
+  onAuthChange?: (unlocked: boolean) => void;
+  onLocalProjectUpsert?: (project: EditorialProject) => void;
+  onLocalProjectDelete?: (id: string) => void;
+  onLocalPersonalAdd?: (entry: PersonalEntry) => void;
+  onLocalPersonalDelete?: (id: string) => void;
 }
 
-export default function OwnerProtocol({ open, onClose }: OwnerProtocolProps) {
+type PublishMode = "project" | "personal";
+
+export default function OwnerProtocol({
+  open,
+  onClose,
+  projects,
+  personalEntries,
+  onRefresh,
+  onToast,
+  onAuthChange,
+  onLocalProjectUpsert,
+  onLocalProjectDelete,
+  onLocalPersonalAdd,
+  onLocalPersonalDelete,
+}: Props) {
   const [phrase, setPhrase] = useState("");
-  const [authed, setAuthed]  = useState(false);
-  const [checking, setChecking] = useState(false);
+  const [passInput, setPassInput] = useState("");
   const [authError, setAuthError] = useState("");
+  const [authenticating, setAuthenticating] = useState(false);
 
-  const handleClose = () => {
-    onClose();
-    setTimeout(() => {
-      setPhrase("");
-      setAuthed(false);
-      setAuthError("");
-    }, 300);
-  };
+  const [mode, setMode] = useState<PublishMode>("project");
+  const [submitting, setSubmitting] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
-  const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phrase.trim()) return;
-    setChecking(true);
-    setAuthError("");
+  // Project form state
+  const [editingId, setEditingId] = useState<string>("");
+  const [projTitle, setProjTitle] = useState("");
+  const [projBadge, setProjBadge] = useState("OPEN SOURCE • 2026");
+  const [projSubtitle, setProjSubtitle] = useState("");
+  const [projTags, setProjTags] = useState(".NET 9, Redis, Docker");
+  const [projProblem, setProjProblem] = useState("");
+  const [projSolution, setProjSolution] = useState("");
+  const [projImpact, setProjImpact] = useState("");
+  const [projLiveUrl, setProjLiveUrl] = useState("");
+  const [projGithubUrl, setProjGithubUrl] = useState("");
+
+  // Personal form state
+  const [persTitle, setPersTitle] = useState("");
+  const [persBadge, setPersBadge] = useState("SKETCHBOOK & VERSES");
+  const [persMeta, setPersMeta] = useState("Charcoal & Shayari");
+  const [persVerse, setPersVerse] = useState("");
+  const [persStory, setPersStory] = useState("");
+
+  useEffect(() => {
     try {
-      const r = await fetch("/api/cms/auth", {
+      const saved = sessionStorage.getItem("abhishek_owner_phrase");
+      if (saved) {
+        setPhrase(saved);
+        onAuthChange?.(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [onAuthChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const isUnlocked = Boolean(phrase);
+
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const candidate = passInput.trim();
+    if (!candidate) return;
+    setAuthenticating(true);
+    setAuthError("");
+
+    try {
+      const res = await fetch("/api/cms/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phrase }),
+        body: JSON.stringify({ phrase: candidate }),
       });
-      if (r.ok) { setAuthed(true); }
-      else { setAuthError("Invalid passphrase. Try again."); }
-    } catch { setAuthError("Could not connect. Check your network."); }
-    setChecking(false);
+
+      if (res.ok) {
+        setPhrase(candidate);
+        setPassInput("");
+        try {
+          sessionStorage.setItem("abhishek_owner_phrase", candidate);
+        } catch {
+          // ignore
+        }
+        onAuthChange?.(true);
+        onToast("Owner Studio unlocked");
+      } else {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setAuthError(data.error || "Invalid passcode. Check OWNER_SECRET and try again.");
+      }
+    } catch {
+      setAuthError("Unable to reach /api/cms/auth.");
+    } finally {
+      setAuthenticating(false);
+    }
   };
 
+  const lockStudio = () => {
+    setPhrase("");
+    setEditingId("");
+    try {
+      sessionStorage.removeItem("abhishek_owner_phrase");
+    } catch {
+      // ignore
+    }
+    onAuthChange?.(false);
+    onToast("Owner Studio locked");
+  };
+
+  const resetProjectForm = () => {
+    setEditingId("");
+    setProjTitle("");
+    setProjBadge("OPEN SOURCE • 2026");
+    setProjSubtitle("");
+    setProjTags(".NET 9, Redis, Docker");
+    setProjProblem("");
+    setProjSolution("");
+    setProjImpact("");
+    setProjLiveUrl("");
+    setProjGithubUrl("");
+  };
+
+  const startEditProject = (p: EditorialProject) => {
+    setMode("project");
+    setEditingId(p.id);
+    setProjTitle(p.name);
+    setProjBadge(p.badge || "OPEN SOURCE • 2026");
+    setProjSubtitle(p.subtitle || "");
+    setProjTags(p.tags.join(", "));
+    setProjProblem(p.problem || p.description || "");
+    setProjSolution(p.solution || "");
+    setProjImpact(p.impact || "");
+    setProjLiveUrl(p.live || "");
+    setProjGithubUrl(p.github || "");
+  };
+
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isUnlocked || submitting) return;
+    setSubmitting(true);
+
+    try {
+      if (mode === "personal") {
+        const title = persTitle.trim();
+        if (!title) return;
+
+        const id =
+          title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "") || `personal-${Date.now()}`;
+
+        const entry: PersonalEntry = {
+          id,
+          title,
+          badge: persBadge.trim() || "SKETCHBOOK & VERSES",
+          meta: persMeta.trim() || "Studio Note",
+          verse: persVerse.trim() || undefined,
+          story: persStory.trim() || "Added via Owner Studio.",
+          footerLeft: persMeta.trim() || "Personal Archive",
+          footerRight: "Owner Archive",
+          accent: "amber",
+        };
+
+        const res = await fetch("/api/cms/personal", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${phrase}`,
+          },
+          body: JSON.stringify({
+            id: entry.id,
+            title: entry.title,
+            badge: entry.badge,
+            meta: entry.meta,
+            verse: entry.verse ?? null,
+            story: entry.story,
+            footer_left: entry.footerLeft,
+            footer_right: entry.footerRight,
+            accent: entry.accent,
+            sort_order: personalEntries.length,
+          }),
+        });
+
+        onLocalPersonalAdd?.(entry);
+        if (res.ok) {
+          onRefresh();
+          onToast(`Published "${title}" to Section 03`);
+        } else {
+          onToast(`Added "${title}" to Section 03 (run schema.sql for DB persistence)`);
+        }
+
+        setPersTitle("");
+        setPersVerse("");
+        setPersStory("");
+        onClose();
+        return;
+      }
+
+      // Engineering Project publish/update
+      const title = projTitle.trim();
+      if (!title) return;
+
+      const tagsArray = projTags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const id =
+        editingId ||
+        title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") ||
+        `project-${Date.now()}`;
+
+      const payload = {
+        id,
+        name: title,
+        featured: false,
+        badge: projBadge.trim() || "OPEN SOURCE • 2026",
+        subtitle: projSubtitle.trim() || "Added via Owner Studio",
+        problem: projProblem.trim() || "High-throughput service reliability bottleneck.",
+        solution:
+          projSolution.trim() ||
+          "Designed a clean .NET architecture with deterministic processing.",
+        impact:
+          projImpact.trim() ||
+          "Improved latency, observability, and deployment safety.",
+        live: projLiveUrl.trim() || null,
+        github: projGithubUrl.trim() || null,
+        tags: tagsArray,
+        description: projProblem.trim() || title,
+        details: [projSolution.trim(), projImpact.trim()].filter(Boolean),
+        architecture: [],
+        sort_order: editingId ? projects.findIndex((p) => p.id === editingId) : projects.length,
+      };
+
+      const res = await fetch("/api/cms/projects", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${phrase}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const localProj: EditorialProject = {
+        id,
+        name: payload.name,
+        badge: payload.badge,
+        subtitle: payload.subtitle,
+        problem: payload.problem,
+        solution: payload.solution,
+        impact: payload.impact,
+        live: payload.live ?? "",
+        github: payload.github ?? "",
+        tags: tagsArray,
+        description: payload.description,
+        details: payload.details,
+      };
+
+      onLocalProjectUpsert?.(localProj);
+
+      if (res.ok) {
+        onRefresh();
+        onToast(editingId ? `Updated "${title}"` : `Published "${title}" to Section 01`);
+      } else {
+        onToast(`Saved "${title}" locally (check Supabase credentials)`);
+      }
+
+      resetProjectForm();
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    if (!isUnlocked) return;
+    onLocalProjectDelete?.(id);
+    const res = await fetch(`/api/cms/projects?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${phrase}` },
+    }).catch(() => null);
+    if (res?.ok) onRefresh();
+    onToast("Removed project");
+  };
+
+  const handleDeletePersonal = async (id: string) => {
+    if (!isUnlocked) return;
+    onLocalPersonalDelete?.(id);
+    const res = await fetch(`/api/cms/personal?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${phrase}` },
+    }).catch(() => null);
+    if (res?.ok) onRefresh();
+    onToast("Removed personal entry");
+  };
+
+  const handleSeed = async () => {
+    if (!isUnlocked || seeding) return;
+    setSeeding(true);
+    try {
+      const res = await fetch("/api/cms/seed", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${phrase}` },
+      });
+      if (res.ok) {
+        onRefresh();
+        onToast("Seeded Supabase tables with portfolio data");
+      } else {
+        onToast("Seed failed — check SUPABASE env vars");
+      }
+    } catch {
+      onToast("Seed request failed");
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const copyVaultItem = (text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    onToast(`Copied ${text}`);
+  };
+
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Owner Protocol"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-            className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden flex flex-col"
-            style={{ maxWidth: authed ? "56rem" : "26rem", maxHeight: "90vh" }}
-          >
-            {/* Close button */}
-            <div className="flex justify-end p-3 pb-0">
-              <button
-                onClick={handleClose}
-                className="rounded-lg p-1.5 text-[var(--muted)] hover:text-[var(--text)] transition-colors"
-                aria-label="Close"
-              >
-                <X size={15} />
-              </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cms-drawer-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-xs"
+    >
+      <div className="h-full w-full max-w-md border-l border-hairline bg-studioSurface p-6 sm:p-7 shadow-2xl overflow-y-auto animate-drawer flex flex-col justify-between">
+        <div>
+          {/* Drawer Header */}
+          <div className="flex items-center justify-between border-b border-hairline pb-4">
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isUnlocked ? "bg-telemetryGreen" : "bg-filmAmber"
+                }`}
+              />
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                  Owner Studio
+                </span>
+                <h3 id="cms-drawer-title" className="text-sm font-bold text-archiveCream">
+                  Protected Workspace
+                </h3>
+              </div>
             </div>
 
-            <div className="px-6 pb-6 flex-1 min-h-0 overflow-y-auto">
-              {!authed ? (
-                /* ── Login screen ── */
-                <div>
-                  <div className="flex items-center gap-2 text-xs tracking-widest text-[var(--accent)] mb-4">
-                    <Command size={13} /> ABHISHEK.OS // OWNER PROTOCOL
-                  </div>
-                  <h2 className="text-xl font-semibold text-[var(--text)]">Owner access</h2>
-                  <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
-                    Enter your passphrase to unlock the portfolio CMS. Changes are saved directly to Supabase.
-                  </p>
-                  <form onSubmit={handleAuth} className="mt-5 space-y-3">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Owner Studio"
+              className="rounded-lg border border-hairline bg-filmBlack p-1.5 text-zinc-400 hover:text-white"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* VIEW A: LOCKED AUTHENTICATION SCREEN */}
+          {!isUnlocked ? (
+            <div className="mt-6">
+              <div className="rounded-2xl border border-hairline bg-filmBlack p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-filmAmber">
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+                    />
+                  </svg>
+                </div>
+
+                <h4 className="mt-4 text-base font-bold text-archiveCream">
+                  Owner Authentication Required
+                </h4>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Private credentials, deployment links, and live Supabase portfolio publishing
+                  controls are restricted to Abhishek Nikam.
+                </p>
+
+                <form onSubmit={handleUnlock} className="mt-5 space-y-3">
+                  <div>
+                    <label
+                      htmlFor="owner-passcode-input"
+                      className="block font-mono text-[11px] font-semibold uppercase text-zinc-400"
+                    >
+                      Owner Passcode
+                    </label>
                     <input
-                      value={phrase}
-                      onChange={(e) => setPhrase(e.target.value)}
+                      id="owner-passcode-input"
                       type="password"
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm outline-none focus:border-[var(--accent)] transition-colors"
-                      placeholder="Enter passphrase…"
+                      value={passInput}
+                      onChange={(e) => setPassInput(e.target.value)}
+                      placeholder="Enter owner passcode..."
                       autoFocus
+                      className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3.5 py-2.5 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
                     />
                     {authError && (
-                      <div className="flex items-center gap-2 text-xs text-red-400">
-                        <AlertCircle size={12} /> {authError}
-                      </div>
+                      <p className="mt-1.5 font-mono text-[11px] text-rose-400">{authError}</p>
                     )}
-                    <div className="flex gap-2">
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={authenticating}
+                    className="tactile-btn w-full rounded-xl bg-filmAmber px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-amber-400 disabled:opacity-60"
+                  >
+                    {authenticating ? "Verifying..." : "Unlock Owner Studio"}
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            /* VIEW B: UNLOCKED OWNER CONTROLS */
+            <div className="mt-5 space-y-6">
+              {/* Session Bar */}
+              <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-telemetryGreen" />
+                  <span className="font-mono text-[11px] font-semibold text-telemetryGreen">
+                    OWNER SESSION ACTIVE
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={lockStudio}
+                  className="rounded-lg border border-hairline bg-filmBlack px-2.5 py-1 font-mono text-[11px] font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300 transition-colors"
+                >
+                  Lock Studio
+                </button>
+              </div>
+
+              {/* (a) Private Credential Vault & Quick Links */}
+              <div className="rounded-xl border border-hairline bg-filmBlack p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                    Private Credential Vault &amp; Links
+                  </span>
+                  <span className="font-mono text-[10px] text-zinc-500">OWNER ONLY</span>
+                </div>
+
+                <div className="mt-3 space-y-2 text-xs">
+                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
+                    <span className="text-zinc-400">GitHub Profile</span>
+                    <a
+                      href="https://github.com/Abhisheknik"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-zinc-200 hover:text-filmAmber"
+                    >
+                      github.com/Abhisheknik ↗
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
+                    <span className="text-zinc-400">LinkedIn Profile</span>
+                    <a
+                      href="https://www.linkedin.com/in/abhisheknikamdev"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-zinc-200 hover:text-filmAmber"
+                    >
+                      in/abhisheknikamdev ↗
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
+                    <span className="text-zinc-400">Live Portfolio URL</span>
+                    <a
+                      href="https://abhishek-os-rust.vercel.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-zinc-200 hover:text-telemetryGreen"
+                    >
+                      abhishek-os-rust ↗
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
+                    <span className="text-zinc-400">Direct Contact</span>
+                    <button
+                      type="button"
+                      onClick={() => copyVaultItem("+91 9527246952")}
+                      className="font-mono text-filmAmber hover:underline"
+                    >
+                      +91 9527246952
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Destination Switcher */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    {editingId ? "Edit Engineering Entry" : "Publish New Entry Live"}
+                  </span>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={resetProjectForm}
+                      className="font-mono text-[10px] text-zinc-400 hover:text-archiveCream"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2 rounded-xl border border-hairline bg-filmBlack p-1">
+                  <button
+                    type="button"
+                    onClick={() => setMode("project")}
+                    className={`rounded-lg py-2 font-mono text-xs font-semibold transition-colors ${
+                      mode === "project"
+                        ? "bg-studioElevated text-telemetryGreen"
+                        : "text-zinc-400 hover:text-archiveCream"
+                    }`}
+                  >
+                    01 / Engineering
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("personal")}
+                    className={`rounded-lg py-2 font-mono text-xs font-semibold transition-colors ${
+                      mode === "personal"
+                        ? "bg-studioElevated text-filmAmber"
+                        : "text-zinc-400 hover:text-archiveCream"
+                    }`}
+                  >
+                    03 / Personal Side
+                  </button>
+                </div>
+              </div>
+
+              {/* Publish Form */}
+              <form
+                onSubmit={handlePublish}
+                className="space-y-3.5 rounded-xl border border-hairline bg-filmBlack p-4"
+              >
+                {mode === "project" ? (
+                  <>
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Engineering Project Title
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={projTitle}
+                        onChange={(e) => setProjTitle(e.target.value)}
+                        placeholder="e.g. Distributed Rate Limiter in .NET 9"
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Year / Badge
+                        </label>
+                        <input
+                          type="text"
+                          value={projBadge}
+                          onChange={(e) => setProjBadge(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Role / Subtitle
+                        </label>
+                        <input
+                          type="text"
+                          value={projSubtitle}
+                          onChange={(e) => setProjSubtitle(e.target.value)}
+                          placeholder="Backend Architecture"
+                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Stack Tags (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={projTags}
+                        onChange={(e) => setProjTags(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Problem
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={projProblem}
+                        onChange={(e) => setProjProblem(e.target.value)}
+                        placeholder="What bottleneck or failure mode did this solve?"
+                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Solution
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={projSolution}
+                        onChange={(e) => setProjSolution(e.target.value)}
+                        placeholder="How did you architect the solution?"
+                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Impact
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={projImpact}
+                        onChange={(e) => setProjImpact(e.target.value)}
+                        placeholder="Measurable latency, scale, or reliability result..."
+                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Live URL
+                        </label>
+                        <input
+                          type="url"
+                          value={projLiveUrl}
+                          onChange={(e) => setProjLiveUrl(e.target.value)}
+                          placeholder="https://..."
+                          className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          GitHub URL
+                        </label>
+                        <input
+                          type="url"
+                          value={projGithubUrl}
+                          onChange={(e) => setProjGithubUrl(e.target.value)}
+                          placeholder="https://github.com/..."
+                          className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="tactile-btn w-full rounded-xl bg-telemetryGreen px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-emerald-400 disabled:opacity-60"
+                    >
+                      {submitting
+                        ? "Saving to Supabase..."
+                        : editingId
+                        ? "Update Project in Section 01 →"
+                        : "Publish to Section 01 →"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Sketch, Poem or Note Title
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={persTitle}
+                        onChange={(e) => setPersTitle(e.target.value)}
+                        placeholder="e.g. Rain Over Kyoto Station (Charcoal Study)"
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Category
+                        </label>
+                        <input
+                          type="text"
+                          value={persBadge}
+                          onChange={(e) => setPersBadge(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Medium / Subtitle
+                        </label>
+                        <input
+                          type="text"
+                          value={persMeta}
+                          onChange={(e) => setPersMeta(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Shayari Couplet / Quote (Optional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={persVerse}
+                        onChange={(e) => setPersVerse(e.target.value)}
+                        placeholder="Write a couplet or sketchbook excerpt..."
+                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-shayari italic text-sm text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Story / Reflection
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={persStory}
+                        onChange={(e) => setPersStory(e.target.value)}
+                        placeholder="Share the story behind this sketch, painting, or verse..."
+                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="tactile-btn w-full rounded-xl bg-filmAmber px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-amber-400 disabled:opacity-60"
+                    >
+                      {submitting ? "Publishing..." : "Publish to Section 03 →"}
+                    </button>
+                  </>
+                )}
+              </form>
+
+              {/* Manage Live Entries */}
+              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    Manage Live Entries
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSeed}
+                    disabled={seeding}
+                    className="font-mono text-[10px] text-zinc-400 hover:text-telemetryGreen underline underline-offset-4"
+                  >
+                    {seeding ? "Seeding..." : "Sync Defaults to DB"}
+                  </button>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  {projects.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2"
+                    >
+                      <div className="truncate">
+                        <p className="font-medium text-zinc-200 truncate">{p.name}</p>
+                        <p className="font-mono text-[10px] text-telemetryGreen">01 / Engineering</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => startEditProject(p)}
+                          className="rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-zinc-300 hover:border-filmAmber/50 hover:text-filmAmber"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(p.id)}
+                          className="rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  {personalEntries.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2"
+                    >
+                      <div className="truncate">
+                        <p className="font-medium text-zinc-200 truncate">{entry.title}</p>
+                        <p className="font-mono text-[10px] text-filmAmber">03 / Personal</p>
+                      </div>
                       <button
-                        type="submit"
-                        disabled={checking}
-                        className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent)] hover:opacity-80 disabled:opacity-50 transition-opacity"
+                        type="button"
+                        onClick={() => handleDeletePersonal(entry.id)}
+                        className="shrink-0 rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
                       >
-                        {checking ? "Checking…" : "Unlock"}
-                      </button>
-                      <button type="button" onClick={handleClose} className="rounded-xl border border-[var(--border)] px-5 py-3 text-sm text-[var(--muted)] hover:border-[var(--accent)] transition-colors">
-                        Cancel
+                        Delete
                       </button>
                     </div>
-                  </form>
+                  ))}
                 </div>
-              ) : (
-                /* ── CMS Dashboard ── */
-                <Dashboard phrase={phrase} onSignOut={handleClose} />
-              )}
+              </div>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          )}
+        </div>
+
+        {/* Drawer Footer */}
+        <div className="mt-6 border-t border-hairline pt-4 font-mono text-[11px] text-zinc-500 flex items-center justify-between">
+          <span>Abhishek Nikam &bull; OwnerProtocol</span>
+          <span className={isUnlocked ? "text-telemetryGreen font-semibold" : "text-zinc-500"}>
+            {isUnlocked ? "UNLOCKED" : "LOCKED"}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

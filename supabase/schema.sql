@@ -20,6 +20,12 @@ create table if not exists portfolio_projects (
   id text primary key,
   name text not null,
   featured boolean default false,
+  badge text,
+  subtitle text,
+  metric text,
+  problem text,
+  solution text,
+  impact text,
   live text,
   github text,
   tags text[] default '{}',
@@ -30,6 +36,14 @@ create table if not exists portfolio_projects (
   sort_order int default 0,
   updated_at timestamptz default now()
 );
+
+-- Add editorial columns if migrating an existing portfolio_projects table
+alter table portfolio_projects add column if not exists badge text;
+alter table portfolio_projects add column if not exists subtitle text;
+alter table portfolio_projects add column if not exists metric text;
+alter table portfolio_projects add column if not exists problem text;
+alter table portfolio_projects add column if not exists solution text;
+alter table portfolio_projects add column if not exists impact text;
 
 -- Experience
 create table if not exists portfolio_experience (
@@ -57,13 +71,32 @@ create table if not exists portfolio_certifications (
   updated_at timestamptz default now()
 );
 
+-- Personal Side (03 / Beyond Code)
+create table if not exists portfolio_personal (
+  id text primary key,
+  title text not null,
+  badge text,
+  meta text,
+  verse text,
+  verse_author text,
+  verse_translation text,
+  story text,
+  footer_left text,
+  footer_right text,
+  accent text default 'amber',
+  sort_order int default 0,
+  updated_at timestamptz default now()
+);
+
 -- RLS: allow public reads, no public writes
 alter table portfolio_profile enable row level security;
 alter table portfolio_projects enable row level security;
 alter table portfolio_experience enable row level security;
 alter table portfolio_certifications enable row level security;
+alter table portfolio_personal enable row level security;
 
 create policy "Public read profile" on portfolio_profile for select using (true);
 create policy "Public read projects" on portfolio_projects for select using (true);
 create policy "Public read experience" on portfolio_experience for select using (true);
 create policy "Public read certifications" on portfolio_certifications for select using (true);
+create policy "Public read personal" on portfolio_personal for select using (true);

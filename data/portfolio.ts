@@ -1,3 +1,5 @@
+import type { PipelineStep } from "@/types";
+
 export interface PersonalEntry {
   id: string;
   title: string;
@@ -18,12 +20,11 @@ export const portfolio = {
     title: "Full Stack .NET Engineer",
     tagline: "C# / .NET 8 & 9 • Angular 19",
     location: "Pune, Maharashtra, India",
-    email: "abhisheknikam2212@gmail.com",
-    phone: "+91 9527246952",
+    email: "abhisheknikam006n@gmail.com",
     github: "https://github.com/Abhisheknik",
     linkedin: "https://www.linkedin.com/in/abhisheknikamdev",
     summary:
-      "Full Stack Software Engineer with 2+ years of experience building and maintaining enterprise web applications, modernizing legacy systems, and integrating third-party platforms—paired with visual storytelling, sketching, and poetry.",
+      "Full Stack Software Engineer with 2+ years of experience building and maintaining enterprise web applications, modernizing legacy systems, and integrating third-party platforms, paired with visual storytelling, sketching, and poetry.",
   },
 
   experience: [
@@ -33,19 +34,48 @@ export const portfolio = {
       period: "Sep 2024 – Present",
       location: "Pune, India",
       highlights: [
-        "Migrated core RESTful Web APIs from .NET Framework 4.5 to .NET 8 and legacy ASP.NET MVC admin modules to Angular 19 with full functional parity.",
-        "Engineered a SQL Server Report Function Engine serving 20,000+ candidates and re-engineered the PDF Report Engine using Playwright.",
-        "Built enterprise ATS/CRM integrations (Workday, SAP, Workable, Oracle ATS, Kombo, HubSpot) and monitored production health with Azure Application Insights.",
+        "Legacy Modernization: Migrated core RESTful Web APIs from .NET Framework 4.5 to .NET 8 and legacy ASP.NET MVC admin modules to Angular 19 with full functional parity.",
+        "High-Scale Reporting: Engineered a SQL Server Report Function Engine handling 20,000+ candidates with optimized T-SQL queries and indexing.",
+        "PDF Engine Overhaul: Re-engineered the PDF Report Engine using Playwright, significantly cutting document generation latency for enterprise assessments.",
+        "Enterprise Integrations: Built and maintained production API/webhook integrations with Workday, SAP, Workable, Oracle ATS, Kombo, and HubSpot CRM (subscription billing), monitored via Azure Application Insights.",
       ],
     },
     {
-      company: "Alphansol Pvt. Ltd.",
-      role: "Software Developer Intern",
-      period: "Apr 2022 – Sep 2022",
-      location: "Thane, India (Remote)",
+      company: "Probity",
+      role: "Flutter Developer Intern",
+      period: "Jan 2024 – Jun 2024",
+      location: "Nashik, India (On-site)",
       highlights: [
-        "Developed a core module of the 365 Care healthcare web application using PHP, CodeIgniter, and MySQL.",
-        "Implemented SEO strategies for clients including Imset, Bioxia, and Cleanroom Company.",
+        "Cross-Platform & API Testing: Built Flutter mobile features and conducted REST API testing across a 6-month on-site internship.",
+        "Research & ML: Explored Generative Adversarial Networks (GANs) alongside mobile UI architecture.",
+      ],
+    },
+    {
+      company: "Hacktoberfest",
+      role: "Open Source Contributor",
+      period: "Oct 2023 – Nov 2023",
+      location: "Remote",
+      highlights: [
+        "Open-Source Collaboration: Contributed to Node.js repositories, strengthening Git workflows, pull requests, and issue resolution.",
+      ],
+    },
+    {
+      company: "Microsoft",
+      role: "Future Ready Talent Intern",
+      period: "May 2022 – Dec 2022",
+      location: "Remote",
+      highlights: [
+        "Cloud & AI Foundations: Completed Microsoft Learn modules and assessments across Azure, Cybersecurity, Artificial Intelligence, Unity, Bootstrap, and GitHub.",
+      ],
+    },
+    {
+      company: "Alphansol Private Limited",
+      role: "Software Developer Intern",
+      period: "Jun 2022 – Nov 2022",
+      location: "Thane, India",
+      highlights: [
+        "365 Care Healthcare App: Developed core web application modules using PHP, CodeIgniter, and MySQL.",
+        "ASP.NET & C# Modules: Enhanced web application functionality by building backend modules in ASP.NET and C#.",
       ],
     },
   ],
@@ -53,115 +83,137 @@ export const portfolio = {
   projects: [
     {
       id: "vigilhook",
-      name: "VigilHook — Self-Healing Event Gateway",
+      name: "VigilHook",
       featured: true,
-      badge: "OPEN SOURCE • 2026",
-      subtitle: "Self-Healing Event Gateway & DLQ Console",
+      badge: "2026 • OPEN SOURCE",
+      subtitle: "Self-Healing Event Gateway & DLQ",
+      highlightBadge: "PRODUCTION • <1MS LATENCY",
       metric: "",
+      metricsStrip: [
+        "Zero-PII Memory Sanitizer",
+        "<1ms Schema Repair",
+        "Zero LLM Latency",
+        "AES-256 Replay Vault",
+      ],
+      calloutStrip: "",
       live: "https://vigilhook.vercel.app",
       github: "https://github.com/Abhisheknik/VigilHook",
-      tags: [".NET 9", "C#", "System.Threading.Channels", "PostgreSQL", "AES-256", "Docker"],
-      problem:
-        "Upstream webhook schema drift silently breaks downstream consumers or leaks raw customer PII into persistence logs and AI inference pipelines.",
-      solution:
-        "Built an asynchronous event gateway and DLQ console on .NET 9 using bounded System.Threading.Channels (202 Accepted), in-memory Zero-PII masking ([REDACTED_EMAIL]), and an AES-256 Data Protection replay vault purged on delivery.",
-      impact:
-        "Verified AI-proposed schema mappings deterministically and compiled approved repairs into sub-millisecond (<1 ms) rules with zero recurring AI cost; deployed with Docker on Render, Neon, and Vercel.",
+      tags: [".NET 9", "System.Threading.Channels", "C#", "PostgreSQL", "Docker", "AES-256"],
       description:
-        "Self-healing webhook event gateway and DLQ console on .NET 9 with bounded System.Threading.Channels, Zero-PII masking, AES-256 replay vault, and <1 ms compiled repair rules.",
+        "High-throughput asynchronous event gateway in .NET 9 protecting webhook consumers from upstream schema drift.",
+      problem: "Upstream schema changes silently break webhooks & leak customer PII.",
+      solution: "In-memory sanitization & bounded System.Threading.Channels queue.",
+      impact: "Deterministic rule compilation eliminates LLM runtime costs completely.",
+      pipelineSteps: [
+        { label: "Webhook Ingest", sublabel: "(HMAC)" },
+        { label: "BoundedChannel Queue", sublabel: "(202)" },
+        { label: "Zero-PII Masking", sublabel: "(AES-256)" },
+        { label: "Deterministic Schema Engine" },
+        { label: "Polly Retry / DLQ" },
+      ] satisfies PipelineStep[],
       details: [
-        "Asynchronous event ingestion returning 202 Accepted via bounded System.Threading.Channels",
-        "In-memory Zero-PII masking ([REDACTED_EMAIL]) before persistence or AI inference",
+        "In-memory Zero-PII sanitization & bounded System.Threading.Channels queue",
         "AES-256 Data Protection replay vault purged immediately upon delivery",
-        "Deterministic verification compiling approved repairs into sub-millisecond (<1 ms) rules",
-        "Dockerized deployment across Render, Neon PostgreSQL, and Vercel",
+        "Deterministic rule compilation (<1 ms) with zero recurring LLM runtime costs",
       ],
       architecture: [
-        { step: "01 / INGEST & HMAC", desc: "Verifies HMAC-SHA256 on raw bytes" },
-        { step: "02 / BOUNDED CHANNEL", desc: "202 Accepted with backpressure protection" },
-        { step: "03 / ZERO-PII MASKING", desc: "Redacts [REDACTED_EMAIL] in memory" },
-        { step: "04 / RULE ENGINE (<1 MS)", desc: "Deterministic compiled schema repair" },
-        { step: "05 / POLLY FORWARD / DLQ", desc: "Delivers & purges AES-256 vault" },
+        { step: "Webhook Ingest", desc: "HMAC" },
+        { step: "BoundedChannel Queue", desc: "202" },
+        { step: "Zero-PII Masking", desc: "AES-256" },
+        { step: "Deterministic Schema Engine", desc: "<1ms" },
+        { step: "Polly Retry / DLQ", desc: "Purge" },
       ],
       tech: {
         Backend: [".NET 9", "C#", "System.Threading.Channels"],
-        Security: ["AES-256 Data Protection", "Zero-PII Masking"],
+        Security: ["AES-256", "Zero-PII Masking"],
         Storage: ["PostgreSQL", "Docker"],
-      },
-    },
-    {
-      id: "imocha-enterprise",
-      name: "Enterprise Platform Migration & Reporting at iMocha",
-      featured: false,
-      badge: "ENTERPRISE PRODUCTION • SEP 2024 – PRESENT",
-      subtitle: "iMocha • Pune, India",
-      metric: "20,000+ Candidates Served",
-      live: "",
-      github: "",
-      tags: [".NET 8", "Angular 19", "SQL Server", "EF Core", "Playwright", "Azure DevOps"],
-      problem:
-        "Legacy .NET Framework 4.5 services, slow PDF generation, and monolithic ASP.NET MVC admin modules bottlenecked high-volume enterprise candidate workflows.",
-      solution:
-        "Migrated core RESTful Web APIs to .NET 8 and legacy MVC admin modules to Angular 19 with full functional parity. Built Workday, SAP, Workable, Oracle ATS, Kombo, and HubSpot CRM integrations, engineered a SQL Server Report Function Engine, and re-engineered the PDF Report Engine with Playwright.",
-      impact:
-        "Delivered real-time data aggregation and analytics for 20,000+ candidates, significantly cut PDF generation times, and streamlined subscription billing via HubSpot CRM.",
-      description:
-        "Enterprise modernization migrating .NET Framework 4.5 APIs to .NET 8 and ASP.NET MVC modules to Angular 19, alongside a 20,000+ candidate SQL Server Report Engine and Playwright PDF Engine.",
-      details: [
-        "Migrated core RESTful Web APIs from .NET Framework 4.5 to .NET 8",
-        "Migrated legacy ASP.NET MVC admin modules to Angular 19 with full parity",
-        "Engineered SQL Server Report Function Engine serving 20,000+ candidates",
-        "Re-engineered PDF Report Engine using Playwright for faster rendering",
-        "Built Workday, SAP, Workable, Oracle ATS, Kombo, and HubSpot CRM integrations",
-      ],
-      architecture: [
-        { step: "ANGULAR 19 UI", desc: "Modernized admin & reporting modules" },
-        { step: ".NET 8 WEB API", desc: "Migrated RESTful microservices" },
-        { step: "SQL SERVER ENGINE", desc: "20,000+ candidate aggregations" },
-        { step: "PLAYWRIGHT PDF", desc: "High-speed report rendering" },
-      ],
-      tech: {
-        Backend: [".NET 8", "C#", "EF Core"],
-        Frontend: ["Angular 19", "TypeScript"],
-        Data: ["SQL Server", "Playwright", "Azure DevOps"],
       },
     },
     {
       id: "multi-agent-support",
       name: "Multi-Agent AI Customer Support Pipeline",
       featured: false,
-      badge: "AI INFRASTRUCTURE • 2025",
-      subtitle: "Intent Routing & Multi-LLM Gateway",
+      badge: "",
+      subtitle: "",
+      highlightBadge: "75% TOKEN SAVED • 2025",
       metric: "",
+      metricsStrip: [],
+      calloutStrip: "75% Token Reduction  •  Smart retry loops  •  Server-Sent Events (SSE)",
       live: "https://super-ai-agent-i9zf.onrender.com/",
       github: "https://github.com/Abhisheknik",
-      tags: [".NET Minimal API", "RAG", "SQLite", "SSE Streaming", "Gemini 2.5 Flash", "Groq"],
-      problem:
-        "Naive single-LLM customer support pipelines incur high token overhead and slow response times across routine and complex user queries.",
-      solution:
-        "Built a .NET Minimal API service with Intent Classifier and RAG Retriever agents backed by SQLite and SSE streaming, plus a multi-LLM router across Gemini 2.5 Flash, Groq, and Ollama.",
-      impact:
-        "Cut overall token consumption by 75% while delivering low-latency, real-time SSE token streaming in a live public demo.",
+      tags: ["C#", ".NET Minimal APIs", "Gemini Flash", "SQLite", "SSE", "RAG", "Docker"],
       description:
-        "Real-time customer-support pipeline using Intent Classifier + RAG Retriever agents backed by SQLite and SSE streaming, achieving 75% token usage reduction.",
+        "Autonomous .NET Minimal API agentic workflow with intent classification, RAG retrieval, and multi-LLM routing.",
+      problem:
+        "Naive single-LLM pipelines incur high token overhead and slow response times.",
+      solution:
+        "Intent Classifier + RAG Retriever agents on .NET Minimal API with multi-LLM routing.",
+      impact: "75% token reduction with real-time SSE streaming.",
+      pipelineSteps: [
+        { label: "User Query" },
+        { label: "Intent Classifier Agent" },
+        { label: "RAG Knowledge Base", sublabel: "(SQLite)" },
+        { label: "Multi-LLM Router", sublabel: "(Gemini / Groq / Ollama)" },
+        { label: "SSE Stream" },
+      ] satisfies PipelineStep[],
       details: [
-        "Real-time Intent Classifier agent routes queries to the correct handler",
-        "RAG Retriever agent with SQLite knowledge base for context retrieval",
-        "Multi-LLM router across Google Gemini 2.5 Flash, Groq, and Ollama",
-        "75% token usage reduction via smart routing and retry logic",
-        ".NET Minimal API backend with real-time SSE token streaming",
+        "Intent Classifier agent routes queries to specialized handlers",
+        "RAG Retriever backed by SQLite knowledge base",
+        "Multi-LLM router across Gemini Flash, Groq, and Ollama with SSE streaming",
       ],
       architecture: [
-        { step: "USER INPUT", desc: "Natural language query" },
-        { step: "INTENT CLASSIFIER", desc: "Routes to correct agent" },
-        { step: "RAG RETRIEVER", desc: "SQLite knowledge retrieval" },
-        { step: "MULTI-LLM ROUTER", desc: "Gemini 2.5 Flash / Groq / Ollama" },
-        { step: "SSE STREAM", desc: "Real-time token delivery" },
+        { step: "User Query", desc: "Input" },
+        { step: "Intent Classifier Agent", desc: "Routing" },
+        { step: "RAG Knowledge Base", desc: "SQLite" },
+        { step: "Multi-LLM Router", desc: "Gemini / Groq / Ollama" },
+        { step: "SSE Stream", desc: "Real-time" },
       ],
       tech: {
-        AI: ["Gemini 2.5 Flash", "Groq", "Ollama", "RAG"],
-        Backend: [".NET Minimal API", "C#"],
-        Storage: ["SQLite", "SSE Streaming"],
+        AI: ["Gemini Flash", "Groq", "Ollama", "RAG"],
+        Backend: [".NET Minimal APIs", "C#"],
+        Storage: ["SQLite", "SSE", "Docker"],
+      },
+    },
+    {
+      id: "data-extraction",
+      name: "Data Extraction Engine",
+      featured: false,
+      badge: "MEDICAL RECORDS • OCR PIPELINE",
+      subtitle: "",
+      highlightBadge: "",
+      metric: "",
+      metricsStrip: [],
+      calloutStrip: "",
+      live: "",
+      github: "",
+      tags: ["Python", "Tesseract OCR", "Regex", "Pandas", "Streamlit", "Docker"],
+      description:
+        "Automated document capture and structured extraction for medical intake forms with verification dashboard.",
+      problem: "Manual entry from scanned medical intake forms is slow and error-prone.",
+      solution: "Tesseract OCR + Regex parsing + Pandas transformation with Streamlit UI.",
+      impact: "Automated structured extraction and verification workflow.",
+      pipelineSteps: [
+        { label: "Uploaded PDF/Image" },
+        { label: "Tesseract OCR Capture" },
+        { label: "Regex-Based Parsing" },
+        { label: "Pandas Transformation" },
+        { label: "Streamlit Review" },
+      ] satisfies PipelineStep[],
+      details: [
+        "Automated document capture from medical intake PDFs and images",
+        "Tesseract OCR and Regex-based structured field parsing",
+        "Pandas data transformation with interactive Streamlit review dashboard",
+      ],
+      architecture: [
+        { step: "Uploaded PDF/Image", desc: "Intake" },
+        { step: "Tesseract OCR Capture", desc: "OCR" },
+        { step: "Regex-Based Parsing", desc: "Parse" },
+        { step: "Pandas Transformation", desc: "Transform" },
+        { step: "Streamlit Review", desc: "Verify" },
+      ],
+      tech: {
+        Core: ["Python", "Tesseract OCR", "Regex"],
+        Data: ["Pandas", "Streamlit", "Docker"],
       },
     },
   ],
@@ -224,24 +276,21 @@ export const portfolio = {
 
   skillEvidence: {
     RAG: ["multi-agent-support"],
-    "Gemini 2.5 Flash": ["multi-agent-support"],
+    "Gemini Flash": ["multi-agent-support"],
     Groq: ["multi-agent-support"],
     Ollama: ["multi-agent-support"],
-    "C#": ["vigilhook", "imocha-enterprise", "multi-agent-support"],
+    "C#": ["vigilhook", "multi-agent-support"],
     ".NET 9": ["vigilhook"],
-    ".NET 8": ["imocha-enterprise"],
-    "Angular 19": ["imocha-enterprise"],
-    "SQL Server": ["imocha-enterprise"],
     PostgreSQL: ["vigilhook"],
-    Docker: ["vigilhook", "multi-agent-support"],
-    Playwright: ["imocha-enterprise"],
+    Docker: ["vigilhook", "multi-agent-support", "data-extraction"],
     SQLite: ["multi-agent-support"],
+    Python: ["data-extraction"],
   } as Record<string, string[]>,
 
   education: [
     {
       degree: "Master of Computer Applications (MCA)",
-      institution: "Gokhale Education Society's R. H. Sapat College of Engineering",
+      institution: "R. H. Sapat College of Engineering",
       location: "Nashik, India",
       period: "Aug 2022 – Jun 2024",
       honors: "First Class with Distinction",
@@ -251,7 +300,7 @@ export const portfolio = {
 
   certifications: [
     {
-      name: "Microsoft Certified: Azure Fundamentals",
+      name: "Azure Fundamentals (AZ-900)",
       issuer: "Microsoft",
       code: "AZ-900",
       badgeColor: "emerald",
@@ -287,7 +336,7 @@ export const portfolio = {
       verse: "A whole minute of bliss! Is that not enough for the whole of a man’s life?",
       verseAuthor: "Fyodor Dostoevsky, White Nights",
       story:
-        "Working with charcoal pencils and oil brushes teaches deliberate craft—there is no Ctrl+Z on paper. Through framesbyabhii, I combine hand-drawn studies with literary essays adapting Dostoevsky (Notes from Underground, White Nights) and Franz Kafka, alongside indie world-building prototypes like Senju Arc.",
+        "Working with charcoal pencils and oil brushes teaches deliberate craft: there is no Ctrl+Z on paper. Through framesbyabhii, I combine hand-drawn studies with literary essays adapting Dostoevsky (Notes from Underground, White Nights) and Franz Kafka, alongside indie world-building prototypes like Senju Arc.",
       footerLeft: "Charcoal • Oil Painting • Senju Arc",
       footerRight: "Ongoing Studio",
       accent: "amber",
@@ -300,9 +349,9 @@ export const portfolio = {
       verse:
         "Kaagaz pe likhe lafz aur code ki lakeerein,\nKhamoshi mein dono hi apne maayne dhoondhti hain.",
       verseTranslation:
-        "Words written on paper and lines of code—both search for their own meaning in silence.",
+        "Words written on paper and lines of code, both search for their own meaning in silence.",
       story:
-        "Writing shayari and quiet verses late at night sharpens my sense of rhythm, brevity, and emotional clarity—distilling complex feelings into two lines the same way clean architecture distills complex logic into clear abstractions.",
+        "Writing shayari and quiet verses late at night sharpens my sense of rhythm, brevity, and emotional clarity, distilling complex feelings into two lines the same way clean architecture distills complex logic into clear abstractions.",
       footerLeft: "Shayari • Poetry • Reflective Writing",
       footerRight: "Personal Archive",
       accent: "emerald",
@@ -324,7 +373,7 @@ export const portfolio = {
       badge: "DREAM DESTINATION",
       meta: "TOKYO & KYOTO, JAPAN",
       story:
-        "Inspired by Christopher Nolan’s non-linear storytelling (Interstellar, Tenet, Inception) and Japanese craftsmanship, my dream destination is Japan—drawn to the rare harmony between precision engineering, quiet minimalism, traditional ink art, and unforgettable atmosphere in Tokyo and Kyoto.",
+        "Inspired by Christopher Nolan’s non-linear storytelling (Interstellar, Tenet, Inception) and Japanese craftsmanship, my dream destination is Japan, drawn to the rare harmony between precision engineering, quiet minimalism, traditional ink art, and unforgettable atmosphere in Tokyo and Kyoto.",
       footerLeft: "Nolan Cinema • Minimalism • Japan",
       footerRight: "Horizon Goal",
       accent: "amber",

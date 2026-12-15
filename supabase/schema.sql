@@ -88,15 +88,26 @@ create table if not exists portfolio_personal (
   updated_at timestamptz default now()
 );
 
+-- Binary Assets (e.g. Custom CV PDF)
+create table if not exists portfolio_assets (
+  id text primary key,
+  filename text not null,
+  mime_type text default 'application/pdf',
+  data_base64 text not null,
+  updated_at timestamptz default now()
+);
+
 -- RLS: allow public reads, no public writes
 alter table portfolio_profile enable row level security;
 alter table portfolio_projects enable row level security;
 alter table portfolio_experience enable row level security;
 alter table portfolio_certifications enable row level security;
 alter table portfolio_personal enable row level security;
+alter table portfolio_assets enable row level security;
 
 create policy "Public read profile" on portfolio_profile for select using (true);
 create policy "Public read projects" on portfolio_projects for select using (true);
 create policy "Public read experience" on portfolio_experience for select using (true);
 create policy "Public read certifications" on portfolio_certifications for select using (true);
 create policy "Public read personal" on portfolio_personal for select using (true);
+create policy "Public read assets" on portfolio_assets for select using (true);

@@ -38,11 +38,11 @@ const cormorantGaramond = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Abhishek Nikam — Full Stack .NET Engineer",
+  title: "Abhishek Nikam | Full Stack .NET Engineer",
   description:
-    "Full Stack Software Engineer with 2+ years of experience building enterprise .NET 8/9 and Angular 19 applications—sketching, writing shayari, and listening to ghazals after hours.",
+    "Full Stack Software Engineer with 2+ years of experience building enterprise .NET 8/9 and Angular 19 applications, sketching, writing shayari, and listening to ghazals after hours.",
   openGraph: {
-    title: "Abhishek Nikam — Full Stack .NET Engineer",
+    title: "Abhishek Nikam | Full Stack .NET Engineer",
     description:
       "Building resilient backend systems & thoughtful digital experiences. C# / .NET 8 & 9 • Angular 19.",
     type: "website",

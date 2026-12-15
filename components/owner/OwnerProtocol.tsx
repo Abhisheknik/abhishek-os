@@ -1,8 +1,29 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { EditorialProject } from "@/hooks/usePortfolioData";
+import type { EditorialProject, PipelineStep } from "@/types";
 import type { PersonalEntry } from "@/data/portfolio";
+
+function parsePipelineInput(raw: string): PipelineStep[] {
+  return raw
+    .split(/->|→|,/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((item) => {
+      const match = item.match(/^(.+?)\s*(\([^)]+\))$/);
+      if (match) {
+        return { label: match[1].trim(), sublabel: match[2].trim() };
+      }
+      return { label: item };
+    });
+}
+
+function formatPipelineInput(steps?: PipelineStep[]): string {
+  if (!steps || steps.length === 0) return "";
+  return steps
+    .map((s) => (s.sublabel ? `${s.label} ${s.sublabel}` : s.label))
+    .join(" -> ");
+}
 
 interface Props {
   open: boolean;
@@ -16,6 +37,8 @@ interface Props {
   onLocalProjectDelete?: (id: string) => void;
   onLocalPersonalAdd?: (entry: PersonalEntry) => void;
   onLocalPersonalDelete?: (id: string) => void;
+  nowStatus?: { reading: string; listening: string; studying: string; building: string };
+  onNowUpdate?: (status: { reading: string; listening: string; studying: string; building: string }) => void;
 }
 
 type PublishMode = "project" | "personal";
@@ -32,6 +55,8 @@ export default function OwnerProtocol({
   onLocalProjectDelete,
   onLocalPersonalAdd,
   onLocalPersonalDelete,
+  nowStatus,
+  onNowUpdate,
 }: Props) {
   const [phrase, setPhrase] = useState("");
   const [passInput, setPassInput] = useState("");
@@ -45,14 +70,41 @@ export default function OwnerProtocol({
   // Project form state
   const [editingId, setEditingId] = useState<string>("");
   const [projTitle, setProjTitle] = useState("");
-  const [projBadge, setProjBadge] = useState("OPEN SOURCE • 2026");
+  const [projFeatured, setProjFeatured] = useState(false);
+  const [projBadge, setProjBadge] = useState("2026 • OPEN SOURCE");
   const [projSubtitle, setProjSubtitle] = useState("");
+  const [projHighlightBadge, setProjHighlightBadge] = useState("");
+  const [projSummary, setProjSummary] = useState("");
+  const [projPipeline, setProjPipeline] = useState("Ingest -> Queue -> Process -> Storage -> Output");
+  const [projCallout, setProjCallout] = useState("");
   const [projTags, setProjTags] = useState(".NET 9, Redis, Docker");
   const [projProblem, setProjProblem] = useState("");
   const [projSolution, setProjSolution] = useState("");
   const [projImpact, setProjImpact] = useState("");
   const [projLiveUrl, setProjLiveUrl] = useState("");
   const [projGithubUrl, setProjGithubUrl] = useState("");
+
+  // CV upload state
+  const [cvInfo, setCvInfo] = useState<{ custom: boolean; filename: string; updated_at: string | null }>({
+    custom: false,
+    filename: "cv.pdf (Default)",
+    updated_at: null,
+  });
+  const [cvUploading, setCvUploading] = useState(false);
+
+  // Sketchbook upload state
+  const [sketches, setSketches] = useState<{ id: string; filename: string }[]>([]);
+  const [sketchCaption, setSketchCaption] = useState("");
+  const [sketchUploading, setSketchUploading] = useState(false);
+
+  // Now status strip state
+  const [nowForm, setNowForm] = useState({
+    reading: nowStatus?.reading ?? "White Nights (Dostoevsky)",
+    listening: nowStatus?.listening ?? "Indian Classical & Ghazals",
+    studying: nowStatus?.studying ?? "Japanese N4",
+    building: nowStatus?.building ?? "VigilHook",
+  });
+  const [nowSaving, setNowSaving] = useState(false);
 
   // Personal form state
   const [persTitle, setPersTitle] = useState("");
@@ -72,6 +124,33 @@ export default function OwnerProtocol({
       // ignore storage errors
     }
   }, [onAuthChange]);
+
+  useEffect(() => {
+    if (!open || !phrase) return;
+    fetch("/api/cms/cv", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { custom?: boolean; filename?: string; updated_at?: string | null }) => {
+        if (d.filename) {
+          setCvInfo({
+            custom: Boolean(d.custom),
+            filename: d.filename,
+            updated_at: d.updated_at ?? null,
+          });
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/cms/sketch", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { id: string; filename: string }[]) => {
+        if (Array.isArray(d)) setSketches(d);
+      })
+      .catch(() => {});
+  }, [open, phrase]);
+
+  useEffect(() => {
+    if (nowStatus) setNowForm(nowStatus);
+  }, [nowStatus]);
 
   useEffect(() => {
     if (!open) return;
@@ -134,8 +213,13 @@ export default function OwnerProtocol({
   const resetProjectForm = () => {
     setEditingId("");
     setProjTitle("");
-    setProjBadge("OPEN SOURCE • 2026");
+    setProjFeatured(false);
+    setProjBadge("2026 • OPEN SOURCE");
     setProjSubtitle("");
+    setProjHighlightBadge("");
+    setProjSummary("");
+    setProjPipeline("Ingest -> Queue -> Process -> Storage -> Output");
+    setProjCallout("");
     setProjTags(".NET 9, Redis, Docker");
     setProjProblem("");
     setProjSolution("");
@@ -148,10 +232,15 @@ export default function OwnerProtocol({
     setMode("project");
     setEditingId(p.id);
     setProjTitle(p.name);
-    setProjBadge(p.badge || "OPEN SOURCE • 2026");
+    setProjFeatured(Boolean(p.featured));
+    setProjBadge(p.badge || "2026 • OPEN SOURCE");
     setProjSubtitle(p.subtitle || "");
+    setProjHighlightBadge(p.highlightBadge || "");
+    setProjSummary(p.description || "");
+    setProjPipeline(formatPipelineInput(p.pipelineSteps));
+    setProjCallout(p.calloutStrip || "");
     setProjTags(p.tags.join(", "));
-    setProjProblem(p.problem || p.description || "");
+    setProjProblem(p.problem || "");
     setProjSolution(p.solution || "");
     setProjImpact(p.impact || "");
     setProjLiveUrl(p.live || "");
@@ -238,12 +327,17 @@ export default function OwnerProtocol({
           .replace(/^-|-$/g, "") ||
         `project-${Date.now()}`;
 
+      const pipelineSteps = parsePipelineInput(projPipeline);
+
       const payload = {
         id,
         name: title,
-        featured: false,
-        badge: projBadge.trim() || "OPEN SOURCE • 2026",
+        featured: projFeatured,
+        badge: projBadge.trim() || "2026 • OPEN SOURCE",
         subtitle: projSubtitle.trim() || "Added via Owner Studio",
+        highlightBadge: projHighlightBadge.trim() || "",
+        calloutStrip: projCallout.trim() || "",
+        pipelineSteps,
         problem: projProblem.trim() || "High-throughput service reliability bottleneck.",
         solution:
           projSolution.trim() ||
@@ -254,9 +348,9 @@ export default function OwnerProtocol({
         live: projLiveUrl.trim() || null,
         github: projGithubUrl.trim() || null,
         tags: tagsArray,
-        description: projProblem.trim() || title,
+        description: projSummary.trim() || projProblem.trim() || title,
         details: [projSolution.trim(), projImpact.trim()].filter(Boolean),
-        architecture: [],
+        architecture: pipelineSteps.map((s) => ({ step: s.label, desc: s.sublabel ?? "" })),
         sort_order: editingId ? projects.findIndex((p) => p.id === editingId) : projects.length,
       };
 
@@ -272,8 +366,12 @@ export default function OwnerProtocol({
       const localProj: EditorialProject = {
         id,
         name: payload.name,
+        featured: payload.featured,
         badge: payload.badge,
         subtitle: payload.subtitle,
+        highlightBadge: payload.highlightBadge,
+        calloutStrip: payload.calloutStrip,
+        pipelineSteps,
         problem: payload.problem,
         solution: payload.solution,
         impact: payload.impact,
@@ -346,6 +444,141 @@ export default function OwnerProtocol({
   const copyVaultItem = (text: string) => {
     navigator.clipboard?.writeText(text).catch(() => {});
     onToast(`Copied ${text}`);
+  };
+
+  const handleCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !isUnlocked || cvUploading) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      onToast("Please select a PDF file");
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      onToast("PDF must be under 4 MB");
+      return;
+    }
+
+    setCvUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/cms/cv", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${phrase}` },
+        body: formData,
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        filename?: string;
+        updated_at?: string;
+        error?: string;
+      };
+
+      if (res.ok && data.ok) {
+        setCvInfo({
+          custom: true,
+          filename: data.filename || file.name,
+          updated_at: data.updated_at || new Date().toISOString(),
+        });
+        onToast(`Updated live CV to "${data.filename || file.name}"`);
+      } else {
+        onToast(data.error || "Failed to upload CV");
+      }
+    } catch {
+      onToast("CV upload failed");
+    } finally {
+      setCvUploading(false);
+    }
+  };
+
+  const handleCvReset = async () => {
+    if (!isUnlocked || cvUploading) return;
+    setCvUploading(true);
+    try {
+      const res = await fetch("/api/cms/cv", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${phrase}` },
+      });
+      if (res.ok) {
+        setCvInfo({ custom: false, filename: "cv.pdf (Default)", updated_at: null });
+        onToast("Reverted to default cv.pdf");
+      }
+    } catch {
+      onToast("Failed to reset CV");
+    } finally {
+      setCvUploading(false);
+    }
+  };
+
+  const handleSketchUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !isUnlocked || sketchUploading) return;
+
+    setSketchUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (sketchCaption.trim()) formData.append("caption", sketchCaption.trim());
+
+      const res = await fetch("/api/cms/sketch", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${phrase}` },
+        body: formData,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        id?: string;
+        filename?: string;
+        error?: string;
+      };
+      if (res.ok && data.ok && data.id) {
+        setSketches((prev) => [{ id: data.id!, filename: data.filename || file.name }, ...prev]);
+        setSketchCaption("");
+        onToast(`Uploaded sketch "${data.filename || file.name}"`);
+      } else {
+        onToast(data.error || "Sketch upload failed");
+      }
+    } catch {
+      onToast("Sketch upload failed");
+    } finally {
+      setSketchUploading(false);
+    }
+  };
+
+  const handleDeleteSketch = async (id: string) => {
+    if (!isUnlocked) return;
+    setSketches((prev) => prev.filter((s) => s.id !== id));
+    await fetch(`/api/cms/sketch?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${phrase}` },
+    }).catch(() => {});
+    onToast("Removed sketch");
+  };
+
+  const handleSaveNow = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isUnlocked || nowSaving) return;
+    setNowSaving(true);
+    try {
+      const res = await fetch("/api/cms/now", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${phrase}`,
+        },
+        body: JSON.stringify(nowForm),
+      });
+      onNowUpdate?.(nowForm);
+      onToast(res.ok ? "Updated Now status strip" : "Updated Now strip locally");
+    } finally {
+      setNowSaving(false);
+    }
   };
 
   if (!open) return null;
@@ -522,17 +755,165 @@ export default function OwnerProtocol({
                     </a>
                   </div>
                   <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
-                    <span className="text-zinc-400">Direct Contact</span>
+                    <span className="text-zinc-400">Direct Email</span>
                     <button
                       type="button"
-                      onClick={() => copyVaultItem("+91 9527246952")}
+                      onClick={() => copyVaultItem("abhisheknikam006n@gmail.com")}
                       className="font-mono text-filmAmber hover:underline"
                     >
-                      +91 9527246952
+                      abhisheknikam006n@gmail.com
                     </button>
                   </div>
                 </div>
               </div>
+
+              {/* (b) Custom Resume / CV Upload */}
+              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-telemetryGreen">
+                    Resume / CV Upload
+                  </span>
+                  <span className="font-mono text-[10px] text-zinc-500">PDF &bull; MAX 4MB</span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2 text-xs">
+                  <div className="truncate">
+                    <p className="font-mono text-zinc-200 truncate">{cvInfo.filename}</p>
+                    <p className="font-mono text-[10px] text-zinc-500">
+                      {cvInfo.custom && cvInfo.updated_at
+                        ? `Updated ${new Date(cvInfo.updated_at).toLocaleDateString()}`
+                        : "Serving bundled public/cv.pdf"}
+                    </p>
+                  </div>
+                  <a
+                    href="/api/cv"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 font-mono text-[11px] text-telemetryGreen hover:underline"
+                  >
+                    Preview ↗
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="tactile-btn flex-1 cursor-pointer rounded-xl border border-telemetryGreen/40 bg-telemetryGreen/10 px-3 py-2 text-center font-mono text-xs font-semibold text-telemetryGreen hover:bg-telemetryGreen/20">
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={handleCvUpload}
+                      disabled={cvUploading}
+                      className="hidden"
+                    />
+                    {cvUploading ? "Uploading PDF..." : "Upload New CV (PDF)"}
+                  </label>
+                  {cvInfo.custom && (
+                    <button
+                      type="button"
+                      onClick={handleCvReset}
+                      disabled={cvUploading}
+                      className="rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-zinc-400 hover:border-rose-500/40 hover:text-rose-300"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* (c) Sketchbook Photo Upload (@framesbyabhii) */}
+              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                    Sketchbook Upload (@framesbyabhii)
+                  </span>
+                  <span className="font-mono text-[10px] text-zinc-500">JPG / PNG</span>
+                </div>
+
+                <input
+                  type="text"
+                  value={sketchCaption}
+                  onChange={(e) => setSketchCaption(e.target.value)}
+                  placeholder="Optional title (e.g. Charcoal Study #4)"
+                  className="w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                />
+
+                <label className="tactile-btn block cursor-pointer rounded-xl border border-filmAmber/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs font-semibold text-filmAmber hover:bg-amber-500/20">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleSketchUpload}
+                    disabled={sketchUploading}
+                    className="hidden"
+                  />
+                  {sketchUploading ? "Uploading Sketch..." : "Upload Sketch / Painting"}
+                </label>
+
+                {sketches.length > 0 && (
+                  <div className="space-y-1.5 text-xs">
+                    {sketches.map((sk) => (
+                      <div
+                        key={sk.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-1.5"
+                      >
+                        <span className="truncate text-zinc-300">{sk.filename}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSketch(sk.id)}
+                          className="font-mono text-[10px] text-rose-400 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* (d) "Now" Status Strip Editor */}
+              <form
+                onSubmit={handleSaveNow}
+                className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-2.5"
+              >
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  &ldquo;Now&rdquo; Status Strip
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={nowForm.reading}
+                    onChange={(e) => setNowForm((f) => ({ ...f, reading: e.target.value }))}
+                    placeholder="Reading..."
+                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={nowForm.listening}
+                    onChange={(e) => setNowForm((f) => ({ ...f, listening: e.target.value }))}
+                    placeholder="Listening..."
+                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={nowForm.studying}
+                    onChange={(e) => setNowForm((f) => ({ ...f, studying: e.target.value }))}
+                    placeholder="Studying..."
+                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={nowForm.building}
+                    onChange={(e) => setNowForm((f) => ({ ...f, building: e.target.value }))}
+                    placeholder="Building..."
+                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={nowSaving}
+                  className="w-full rounded-lg border border-hairline bg-studioSurface py-1.5 font-mono text-[11px] font-semibold text-telemetryGreen hover:border-telemetryGreen/40"
+                >
+                  {nowSaving ? "Saving..." : "Update Now Strip"}
+                </button>
+              </form>
 
               {/* Destination Switcher */}
               <div>
@@ -621,6 +1002,69 @@ export default function OwnerProtocol({
                           className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        One-Line Summary
+                      </label>
+                      <input
+                        type="text"
+                        value={projSummary}
+                        onChange={(e) => setProjSummary(e.target.value)}
+                        placeholder="High-throughput asynchronous event gateway..."
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Pipeline Nodes (use -&gt; between steps)
+                      </label>
+                      <input
+                        type="text"
+                        value={projPipeline}
+                        onChange={(e) => setProjPipeline(e.target.value)}
+                        placeholder="Webhook Ingest (HMAC) -> BoundedChannel (202) -> ..."
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 items-end">
+                      <div>
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                          Highlight Pill (Emerald)
+                        </label>
+                        <input
+                          type="text"
+                          value={projHighlightBadge}
+                          onChange={(e) => setProjHighlightBadge(e.target.value)}
+                          placeholder="PRODUCTION • <1MS"
+                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        />
+                      </div>
+                      <label className="flex items-center gap-2 rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={projFeatured}
+                          onChange={(e) => setProjFeatured(e.target.checked)}
+                          className="accent-emerald-500"
+                        />
+                        <span className="font-mono text-[11px]">Featured Left Card</span>
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        Callout Strip (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={projCallout}
+                        onChange={(e) => setProjCallout(e.target.value)}
+                        placeholder="75% Token Reduction • Smart retry loops"
+                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      />
                     </div>
 
                     <div>

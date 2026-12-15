@@ -43,10 +43,14 @@ export async function POST(request: Request) {
   const editorialMeta = {
     badge: typeof body.badge === "string" ? body.badge : undefined,
     subtitle: typeof body.subtitle === "string" ? body.subtitle : undefined,
+    highlightBadge: typeof body.highlightBadge === "string" ? body.highlightBadge : undefined,
     metric: typeof body.metric === "string" ? body.metric : undefined,
+    metricsStrip: Array.isArray(body.metricsStrip) ? body.metricsStrip : undefined,
+    calloutStrip: typeof body.calloutStrip === "string" ? body.calloutStrip : undefined,
     problem: typeof body.problem === "string" ? body.problem : undefined,
     solution: typeof body.solution === "string" ? body.solution : undefined,
     impact: typeof body.impact === "string" ? body.impact : undefined,
+    pipelineSteps: Array.isArray(body.pipelineSteps) ? body.pipelineSteps : undefined,
   };
 
   const enrichedTech = {
@@ -66,9 +70,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, id });
   }
 
-  // Fallback if editorial columns haven't been migrated in Supabase yet:
-  // store editorial fields inside tech._editorial on the existing schema.
-  const { badge: _b, subtitle: _s, metric: _m, problem: _p, solution: _sol, impact: _i, ...basePayload } = fullPayload as Record<string, unknown>;
+  // Fallback for schemas without extra editorial columns: store in tech._editorial
+  const {
+    badge: _b,
+    subtitle: _s,
+    highlightBadge: _hb,
+    metric: _m,
+    metricsStrip: _ms,
+    calloutStrip: _cs,
+    problem: _p,
+    solution: _sol,
+    impact: _i,
+    pipelineSteps: _ps,
+    ...basePayload
+  } = fullPayload as Record<string, unknown>;
   const { error: fallbackError } = await sb.from("portfolio_projects").upsert(basePayload);
   if (fallbackError) return NextResponse.json({ error: fallbackError.message }, { status: 500 });
   return NextResponse.json({ ok: true, id });

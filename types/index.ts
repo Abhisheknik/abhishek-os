@@ -25,3 +25,31 @@ export type RoleFitResult = {
   scores: RoleFitScore[];
   evidence: string[];
 };
+
+export interface PipelineStep {
+  label: string;
+  sublabel?: string;
+}
+
+export interface EditorialProject {
+  id: string;
+  name: string;
+  featured?: boolean;
+  badge?: string;
+  subtitle?: string;
+  highlightBadge?: string;
+  metric?: string;
+  metricsStrip?: string[];
+  calloutStrip?: string;
+  problem?: string;
+  solution?: string;
+  impact?: string;
+  pipelineSteps?: PipelineStep[];
+  live?: string;
+  github?: string;
+  tags: string[];
+  description: string;
+  details: string[];
+  architecture?: { step: string; desc: string }[];
+  tech?: Record<string, unknown>;
+}

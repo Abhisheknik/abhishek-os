@@ -1,25 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { portfolio as staticData, type PersonalEntry } from "@/data/portfolio";
+import type { EditorialProject, PipelineStep } from "@/types";
 
-export interface EditorialProject {
-  id: string;
-  name: string;
-  featured?: boolean;
-  badge?: string;
-  subtitle?: string;
-  metric?: string;
-  problem?: string;
-  solution?: string;
-  impact?: string;
-  live?: string;
-  github?: string;
-  tags: string[];
-  description: string;
-  details: string[];
-  architecture?: { step: string; desc: string }[];
-  tech?: Record<string, unknown>;
-}
+export type { EditorialProject, PipelineStep };
 
 export interface PortfolioViewData {
   profile: typeof staticData.profile;
@@ -41,16 +25,33 @@ function normalizeProject(raw: Record<string, unknown>): EditorialProject {
       ? (tech._editorial as Record<string, unknown>)
       : {};
 
+  const rawPipeline = raw.pipelineSteps ?? editorial.pipelineSteps;
+  const pipelineSteps: PipelineStep[] = Array.isArray(rawPipeline)
+    ? (rawPipeline as PipelineStep[])
+    : Array.isArray(raw.architecture)
+    ? (raw.architecture as { step: string; desc?: string }[]).map((a) => ({
+        label: a.step,
+        sublabel: a.desc,
+      }))
+    : [];
+
+  const rawMetrics = raw.metricsStrip ?? editorial.metricsStrip;
+  const metricsStrip = Array.isArray(rawMetrics) ? (rawMetrics as string[]) : [];
+
   return {
     id: String(raw.id ?? ""),
     name: String(raw.name ?? ""),
     featured: Boolean(raw.featured),
     badge: String(raw.badge ?? editorial.badge ?? ""),
     subtitle: String(raw.subtitle ?? editorial.subtitle ?? ""),
+    highlightBadge: String(raw.highlightBadge ?? editorial.highlightBadge ?? ""),
     metric: String(raw.metric ?? editorial.metric ?? ""),
+    metricsStrip,
+    calloutStrip: String(raw.calloutStrip ?? editorial.calloutStrip ?? ""),
     problem: String(raw.problem ?? editorial.problem ?? ""),
     solution: String(raw.solution ?? editorial.solution ?? ""),
     impact: String(raw.impact ?? editorial.impact ?? ""),
+    pipelineSteps,
     live: raw.live ? String(raw.live) : "",
     github: raw.github ? String(raw.github) : "",
     tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],

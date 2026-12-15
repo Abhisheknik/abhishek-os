@@ -1,21 +1,40 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
-import { usePortfolioData, type EditorialProject } from "@/hooks/usePortfolioData";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { ArrowDown, Palette, Download, Github, Linkedin, Lock, Sparkles } from "lucide-react";
+import { usePortfolioData } from "@/hooks/usePortfolioData";
+import type { EditorialProject } from "@/types";
 import type { PersonalEntry } from "@/data/portfolio";
 import EngineeringSection from "@/components/editorial/EngineeringSection";
 import ExperienceSection from "@/components/editorial/ExperienceSection";
 import PersonalSection from "@/components/editorial/PersonalSection";
 import ContactSection from "@/components/editorial/ContactSection";
+import RoleFitDrawer from "@/components/editorial/RoleFitDrawer";
 import OwnerProtocol from "@/components/owner/OwnerProtocol";
 
 export default function Home() {
   const { data, refresh, setData } = usePortfolioData();
   const [ownerOpen, setOwnerOpen] = useState(false);
+  const [roleFitOpen, setRoleFitOpen] = useState(false);
   const [ownerUnlocked, setOwnerUnlocked] = useState(false);
+  const [nowStatus, setNowStatus] = useState({
+    reading: "White Nights (Dostoevsky)",
+    listening: "Indian Classical & Ghazals",
+    studying: "Japanese N4",
+    building: "VigilHook",
+  });
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    fetch("/api/cms/now", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: Partial<typeof nowStatus>) => {
+        if (d.reading) setNowStatus((prev) => ({ ...prev, ...d }));
+      })
+      .catch(() => {});
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -27,6 +46,17 @@ export default function Home() {
   const copyEmail = () => {
     navigator.clipboard?.writeText(data.profile.email).catch(() => {});
     showToast(`Copied ${data.profile.email}`);
+  };
+
+  const copyPitch = () => {
+    const pitch = [
+      "Abhishek Nikam — Full Stack .NET Engineer (2+ yrs, Pune, India)",
+      "• iMocha: Migrated .NET Framework 4.5 -> .NET 8 & ASP.NET MVC -> Angular 19; built SQL Server Report Engine (20,000+ candidates), Playwright PDF Engine, and Workday/SAP/HubSpot integrations.",
+      "• Open Source: Built VigilHook (.NET 9, System.Threading.Channels, Zero-PII, <1ms deterministic schema repair) & Multi-Agent AI Pipeline (75% token reduction).",
+      `• Contact: ${data.profile.email} | ${data.profile.linkedin} | ${data.profile.github}`,
+    ].join("\n");
+    navigator.clipboard?.writeText(pitch).catch(() => {});
+    showToast("Copied 30-second recruiter pitch");
   };
 
   const handleLocalProjectUpsert = (project: EditorialProject) => {
@@ -117,21 +147,11 @@ export default function Home() {
             aria-label="Open Owner Studio"
             className="tactile-btn inline-flex items-center gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-1.5 font-mono text-xs text-zinc-400 hover:border-filmAmber/50 hover:text-filmAmber"
           >
-            <svg
+            <Lock
               className={`h-3.5 w-3.5 ${
                 ownerUnlocked ? "text-telemetryGreen" : "text-zinc-500"
               }`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
-              />
-            </svg>
+            />
             <span>Owner Studio</span>
           </button>
         </div>
@@ -180,36 +200,34 @@ export default function Home() {
               className="tactile-btn inline-flex items-center gap-2 rounded-xl bg-archiveCream px-5 py-3 text-xs sm:text-sm font-bold text-filmBlack hover:bg-white"
             >
               <span>View Engineering Work</span>
-              <span aria-hidden="true">&darr;</span>
+              <ArrowDown className="h-4 w-4" />
             </a>
 
             <a
               href="#personal"
               className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-filmAmber/40 bg-amber-500/10 px-5 py-3 text-xs sm:text-sm font-semibold text-filmAmber hover:bg-amber-500/20"
             >
+              <Palette className="h-4 w-4" />
               <span>Explore Personal Side</span>
             </a>
 
             <a
-              href="/cv.pdf"
+              href="/api/cv?download=1"
               download="Abhishek_Nikam_CV.pdf"
               className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-hairline bg-studioSurface px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 hover:border-zinc-600 hover:text-white"
             >
-              <svg
-                className="h-4 w-4 text-zinc-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                />
-              </svg>
+              <Download className="h-4 w-4 text-zinc-400" />
               <span>Download Resume</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => setRoleFitOpen(true)}
+              className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-telemetryGreen/40 bg-telemetryGreen/10 px-4 py-3 text-xs sm:text-sm font-semibold text-telemetryGreen hover:bg-telemetryGreen/20"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Match Job Description</span>
+            </button>
 
             <div className="flex items-center gap-2 sm:ml-2">
               <a
@@ -218,6 +236,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-filmBlack px-3.5 py-3 text-xs font-mono text-zinc-300 hover:border-zinc-600 hover:text-white"
               >
+                <Github className="h-3.5 w-3.5 text-zinc-400" />
                 <span>GitHub ↗</span>
               </a>
               <a
@@ -226,6 +245,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-filmBlack px-3.5 py-3 text-xs font-mono text-zinc-300 hover:border-zinc-600 hover:text-white"
               >
+                <Linkedin className="h-3.5 w-3.5 text-zinc-400" />
                 <span>LinkedIn ↗</span>
               </a>
             </div>
@@ -277,13 +297,37 @@ export default function Home() {
         {/* 6. SECTION 04 — GET IN TOUCH */}
         <ContactSection
           email={data.profile.email}
-          phone={data.profile.phone}
           location={data.profile.location}
           github={data.profile.github}
           linkedin={data.profile.linkedin}
           onCopyEmail={copyEmail}
+          onCopyPitch={copyPitch}
         />
       </main>
+
+      {/* Minimal "Now" Status Strip */}
+      <div className="border-t border-hairline bg-[#0D0D10] py-4">
+        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-6 font-mono text-[11px] text-[#8E8B84]">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+            <span className="uppercase tracking-wider text-zinc-400 font-semibold">NOW</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span>
+              Reading: <strong className="font-normal text-[#F4F1EA]">{nowStatus.reading}</strong>
+            </span>
+            <span>
+              Listening: <strong className="font-normal text-[#F4F1EA]">{nowStatus.listening}</strong>
+            </span>
+            <span>
+              Studying: <strong className="font-normal text-[#F4F1EA]">{nowStatus.studying}</strong>
+            </span>
+            <span>
+              Building: <strong className="font-normal text-[#10B981]">{nowStatus.building}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
 
       {/* Minimal Public Footer */}
       <footer className="border-t border-hairline py-8">
@@ -292,6 +336,9 @@ export default function Home() {
           <p>Full Stack .NET Engineer &bull; Sketchbook &amp; Verses</p>
         </div>
       </footer>
+
+      {/* RECRUITER ROLE FIT AI DRAWER */}
+      <RoleFitDrawer open={roleFitOpen} onClose={() => setRoleFitOpen(false)} />
 
       {/* 7. OWNER-ONLY 'OWNER STUDIO' DRAWER */}
       <OwnerProtocol
@@ -306,6 +353,8 @@ export default function Home() {
         onLocalProjectDelete={handleLocalProjectDelete}
         onLocalPersonalAdd={handleLocalPersonalAdd}
         onLocalPersonalDelete={handleLocalPersonalDelete}
+        nowStatus={nowStatus}
+        onNowUpdate={setNowStatus}
       />
     </>
   );

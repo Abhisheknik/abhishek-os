@@ -18,12 +18,51 @@ export async function GET(request: Request) {
     const sb = createClient(url, anon);
 
     if (!id) {
-      const { data } = await sb
+      const { data, error } = await sb
         .from("portfolio_assets")
         .select("id, filename, mime_type, updated_at")
         .like("id", "sketch-%")
         .order("updated_at", { ascending: false });
-      return NextResponse.json(data ?? []);
+
+      if (!error && data) {
+        return NextResponse.json(data);
+      }
+
+      const { data: fallbackData } = await sb
+        .from("portfolio_profile")
+        .select("id, name, tagline, updated_at")
+        .eq("title", "SKETCH_ASSET")
+        .order("updated_at", { ascending: false });
+
+      return NextResponse.json(
+        (fallbackData ?? []).map((row) => ({
+          id: `profile-${row.id}`,
+          filename: row.name,
+          mime_type: row.tagline || "image/jpeg",
+          updated_at: row.updated_at,
+        }))
+      );
+    }
+
+    if (id.startsWith("profile-")) {
+      const numId = Number(id.replace("profile-", ""));
+      const { data: row } = await sb
+        .from("portfolio_profile")
+        .select("tagline, summary")
+        .eq("id", numId)
+        .single();
+
+      if (!row?.summary) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
+      const buffer = Buffer.from(row.summary, "base64");
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          "Content-Type": row.tagline || "image/jpeg",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
     }
 
     const { data } = await sb

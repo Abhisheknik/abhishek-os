@@ -25,6 +25,53 @@ function formatPipelineInput(steps?: PipelineStep[]): string {
     .join(" -> ");
 }
 
+async function compressImageForUpload(file: File): Promise<File> {
+  // Skip compression if already small (< 1.2 MB) and standard web format
+  if (file.size < 1.2 * 1024 * 1024 && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return file;
+  }
+
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    URL.revokeObjectURL(objectUrl);
+
+    const maxDim = 1600;
+    let { width, height } = img;
+    if (width > maxDim || height > maxDim) {
+      if (width > height) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(img, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.84)
+    );
+    if (!blob) return file;
+
+    const baseName = file.name.replace(/\.[^/.]+$/, "") || "sketch";
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -541,12 +588,13 @@ export default function OwnerProtocol({
   };
 
   const handleSketchUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const rawFile = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !isUnlocked || sketchUploading) return;
+    if (!rawFile || !isUnlocked || sketchUploading) return;
 
     setSketchUploading(true);
     try {
+      const file = await compressImageForUpload(rawFile);
       const formData = new FormData();
       formData.append("file", file);
       if (sketchCaption.trim()) formData.append("caption", sketchCaption.trim());
@@ -567,7 +615,7 @@ export default function OwnerProtocol({
         setSketchCaption("");
         onToast(`Uploaded sketch "${data.filename || file.name}"`);
       } else {
-        onToast(data.error || "Sketch upload failed");
+        onToast(data.error || `Upload failed (${res.status})`);
       }
     } catch {
       onToast("Sketch upload failed");
@@ -889,12 +937,12 @@ export default function OwnerProtocol({
                 <label className="tactile-btn block cursor-pointer rounded-xl border border-filmAmber/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs font-semibold text-filmAmber hover:bg-amber-500/20">
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/*"
                     onChange={handleSketchUpload}
                     disabled={sketchUploading}
                     className="hidden"
                   />
-                  {sketchUploading ? "Uploading Sketch..." : "Upload Sketch / Painting"}
+                  {sketchUploading ? "Compressing & Uploading..." : "Upload Sketch / Painting"}
                 </label>
 
                 {sketches.length > 0 && (

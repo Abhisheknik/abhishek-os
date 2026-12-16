@@ -105,6 +105,13 @@ alter table portfolio_certifications enable row level security;
 alter table portfolio_personal enable row level security;
 alter table portfolio_assets enable row level security;
 
+drop policy if exists "Public read profile" on portfolio_profile;
+drop policy if exists "Public read projects" on portfolio_projects;
+drop policy if exists "Public read experience" on portfolio_experience;
+drop policy if exists "Public read certifications" on portfolio_certifications;
+drop policy if exists "Public read personal" on portfolio_personal;
+drop policy if exists "Public read assets" on portfolio_assets;
+
 create policy "Public read profile" on portfolio_profile for select using (true);
 create policy "Public read projects" on portfolio_projects for select using (true);
 create policy "Public read experience" on portfolio_experience for select using (true);

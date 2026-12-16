@@ -83,6 +83,53 @@ function normalizePersonal(raw: Record<string, unknown>): PersonalEntry {
   };
 }
 
+function mergeProjectsWithDefaults(dbProjects: Record<string, unknown>[]): EditorialProject[] {
+  const staticList = staticData.projects as unknown as EditorialProject[];
+  const staticById = new Map(staticList.map((p) => [p.id, p]));
+
+  const normalized = dbProjects.map((raw) => {
+    const p = normalizeProject(raw);
+    const fallback = staticById.get(p.id);
+    if (!fallback) return p;
+
+    const tech = raw.tech as Record<string, unknown> | undefined;
+    const hasEditorialPipeline = Boolean(
+      tech && typeof tech === "object" && tech._editorial && (tech._editorial as Record<string, unknown>).pipelineSteps
+    );
+
+    if (!hasEditorialPipeline) {
+      return {
+        ...fallback,
+        live: p.live || fallback.live,
+        github: p.github || fallback.github,
+      };
+    }
+
+    return {
+      ...fallback,
+      ...p,
+      badge: p.badge || fallback.badge,
+      subtitle: p.subtitle || fallback.subtitle,
+      highlightBadge: p.highlightBadge || fallback.highlightBadge,
+      calloutStrip: p.calloutStrip || fallback.calloutStrip,
+      metricsStrip: p.metricsStrip?.length ? p.metricsStrip : fallback.metricsStrip,
+      problem: p.problem || fallback.problem,
+      solution: p.solution || fallback.solution,
+      impact: p.impact || fallback.impact,
+      pipelineSteps: p.pipelineSteps?.length ? p.pipelineSteps : fallback.pipelineSteps,
+    };
+  });
+
+  // Ensure VigilHook appears even if Supabase still has older seeded rows
+  const hasVigilHook = normalized.some((p) => p.id === "vigilhook");
+  if (!hasVigilHook) {
+    const vigil = staticById.get("vigilhook");
+    if (vigil) return [vigil, ...normalized];
+  }
+
+  return normalized;
+}
+
 export function usePortfolioData() {
   const [data, setData] = useState<PortfolioViewData>({
     profile: staticData.profile,
@@ -113,7 +160,7 @@ export function usePortfolioData() {
               ...prev,
               ...(json.profile ? { profile: { ...prev.profile, ...json.profile } } : {}),
               ...(json.projects?.length
-                ? { projects: json.projects.map(normalizeProject) }
+                ? { projects: mergeProjectsWithDefaults(json.projects) }
                 : {}),
               ...(json.experience?.length ? { experience: json.experience } : {}),
               ...(json.certifications?.length ? { certifications: json.certifications } : {}),

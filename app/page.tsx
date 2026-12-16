@@ -34,6 +34,20 @@ export default function Home() {
         if (d.reading) setNowStatus((prev) => ({ ...prev, ...d }));
       })
       .catch(() => {});
+
+    // Track anonymous page view once per session
+    try {
+      if (!sessionStorage.getItem("abhishek_pv_logged")) {
+        sessionStorage.setItem("abhishek_pv_logged", "1");
+        fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "page_view" }),
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
   }, []);
 
   const showToast = useCallback((msg: string) => {
@@ -42,6 +56,14 @@ export default function Home() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastVisible(false), 2600);
   }, []);
+
+  const trackEvent = (event: "cv_download" | "role_fit" | "pitch_copied") => {
+    fetch("/api/analytics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event }),
+    }).catch(() => {});
+  };
 
   const copyEmail = () => {
     navigator.clipboard?.writeText(data.profile.email).catch(() => {});
@@ -56,6 +78,7 @@ export default function Home() {
       `• Contact: ${data.profile.email} | ${data.profile.linkedin} | ${data.profile.github}`,
     ].join("\n");
     navigator.clipboard?.writeText(pitch).catch(() => {});
+    trackEvent("pitch_copied");
     showToast("Copied 30-second recruiter pitch");
   };
 
@@ -214,6 +237,7 @@ export default function Home() {
             <a
               href="/api/cv?download=1"
               download="Abhishek_Nikam_CV.pdf"
+              onClick={() => trackEvent("cv_download")}
               className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-hairline bg-studioSurface px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 hover:border-zinc-600 hover:text-white"
             >
               <Download className="h-4 w-4 text-zinc-400" />
@@ -222,7 +246,10 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setRoleFitOpen(true)}
+              onClick={() => {
+                trackEvent("role_fit");
+                setRoleFitOpen(true);
+              }}
               className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-telemetryGreen/40 bg-telemetryGreen/10 px-4 py-3 text-xs sm:text-sm font-semibold text-telemetryGreen hover:bg-telemetryGreen/20"
             >
               <Sparkles className="h-4 w-4" />

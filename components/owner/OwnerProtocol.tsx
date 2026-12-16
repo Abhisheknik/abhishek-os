@@ -106,6 +106,14 @@ export default function OwnerProtocol({
   });
   const [nowSaving, setNowSaving] = useState(false);
 
+  // Portfolio analytics state
+  const [metrics, setMetrics] = useState<{
+    page_view: number;
+    cv_download: number;
+    role_fit: number;
+    pitch_copied: number;
+  }>({ page_view: 0, cv_download: 0, role_fit: 0, pitch_copied: 0 });
+
   // Personal form state
   const [persTitle, setPersTitle] = useState("");
   const [persBadge, setPersBadge] = useState("SKETCHBOOK & VERSES");
@@ -144,6 +152,23 @@ export default function OwnerProtocol({
       .then((r) => r.json())
       .then((d: { id: string; filename: string }[]) => {
         if (Array.isArray(d)) setSketches(d);
+      })
+      .catch(() => {});
+
+    fetch("/api/analytics", {
+      headers: { Authorization: `Bearer ${phrase}` },
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { page_view?: number; cv_download?: number; role_fit?: number; pitch_copied?: number } | null) => {
+        if (d) {
+          setMetrics({
+            page_view: d.page_view ?? 0,
+            cv_download: d.cv_download ?? 0,
+            role_fit: d.role_fit ?? 0,
+            pitch_copied: d.pitch_copied ?? 0,
+          });
+        }
       })
       .catch(() => {});
   }, [open, phrase]);
@@ -709,6 +734,31 @@ export default function OwnerProtocol({
                 >
                   Lock Studio
                 </button>
+              </div>
+
+              {/* Portfolio Telemetry (Owner Only) */}
+              <div className="rounded-xl border border-hairline bg-filmBlack p-4">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-telemetryGreen">
+                  Portfolio Telemetry
+                </span>
+                <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
+                    <p className="font-mono text-sm font-bold text-archiveCream">{metrics.page_view}</p>
+                    <p className="font-mono text-[9px] text-zinc-500">VIEWS</p>
+                  </div>
+                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
+                    <p className="font-mono text-sm font-bold text-telemetryGreen">{metrics.cv_download}</p>
+                    <p className="font-mono text-[9px] text-zinc-500">CV DLs</p>
+                  </div>
+                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
+                    <p className="font-mono text-sm font-bold text-filmAmber">{metrics.role_fit}</p>
+                    <p className="font-mono text-[9px] text-zinc-500">JD FIT</p>
+                  </div>
+                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
+                    <p className="font-mono text-sm font-bold text-archiveCream">{metrics.pitch_copied}</p>
+                    <p className="font-mono text-[9px] text-zinc-500">PITCH</p>
+                  </div>
+                </div>
               </div>
 
               {/* (a) Private Credential Vault & Quick Links */}

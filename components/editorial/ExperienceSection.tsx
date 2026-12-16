@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Briefcase, GraduationCap, Award, Activity, Layers } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, Briefcase, GraduationCap, Award, Activity, Layers, Workflow } from "lucide-react";
 import type { PortfolioViewData } from "@/hooks/usePortfolioData";
 
 interface Props {
@@ -30,6 +31,8 @@ export default function ExperienceSection({
   skills,
   certifications,
 }: Props) {
+  const [showImochaArch, setShowImochaArch] = useState(false);
+
   return (
     <section id="experience" className="border-t border-hairline py-20 sm:py-24">
       <div>
@@ -58,6 +61,7 @@ export default function ExperienceSection({
           <div className="space-y-4">
             {experience.map((exp, idx) => {
               const isCurrent = exp.period.toLowerCase().includes("present");
+              const isImocha = exp.company.toLowerCase().includes("imocha");
 
               return (
                 <div
@@ -72,15 +76,81 @@ export default function ExperienceSection({
                     </span>
                   </div>
 
-                  {/* Role Row + CURRENT Badge */}
-                  <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                    <p className="font-serif text-2xl text-[#D4D1C9]">{exp.role}</p>
-                    {isCurrent && (
-                      <span className="rounded border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#10B981]">
-                        CURRENT
-                      </span>
+                  {/* Role Row + CURRENT Badge + Architecture Toggle */}
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <p className="font-serif text-2xl text-[#D4D1C9]">{exp.role}</p>
+                      {isCurrent && (
+                        <span className="rounded border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#10B981]">
+                          CURRENT
+                        </span>
+                      )}
+                    </div>
+
+                    {isImocha && (
+                      <button
+                        type="button"
+                        onClick={() => setShowImochaArch((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                          showImochaArch
+                            ? "border-[#10B981]/50 bg-[#10B981]/10 text-[#10B981]"
+                            : "border-[#222226] bg-[#0A0A0B] text-[#D4D1C9] hover:border-[#38383E]"
+                        }`}
+                      >
+                        <Workflow className="h-3 w-3" />
+                        <span>{showImochaArch ? "Hide Architecture" : "Production Architecture"}</span>
+                      </button>
                     )}
                   </div>
+
+                  {isImocha && showImochaArch && (
+                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-[#222226] bg-[#0A0A0B] p-3.5 animate-fade-up">
+                      <div className="rounded-lg border border-[#1F1F23] bg-[#111113] p-3">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                          01 / Frontend Migration
+                        </span>
+                        <p className="mt-1 font-mono text-xs font-medium text-[#F4F1EA]">
+                          ASP.NET MVC &rarr; Angular 19
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#8E8B84]">
+                          Admin modules with full functional parity
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-[#1F1F23] bg-[#111113] p-3">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                          02 / Backend Modernization
+                        </span>
+                        <p className="mt-1 font-mono text-xs font-medium text-[#F4F1EA]">
+                          .NET Framework 4.5 &rarr; .NET 8
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#8E8B84]">
+                          Core RESTful Web APIs + App Insights
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-[#1F1F23] bg-[#111113] p-3">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#10B981]">
+                          03 / Report &amp; PDF Engines
+                        </span>
+                        <p className="mt-1 font-mono text-xs font-medium text-[#F4F1EA]">
+                          SQL Server (20,000+) &amp; Playwright
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#8E8B84]">
+                          Indexed T-SQL aggregation &amp; fast PDF export
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-[#1F1F23] bg-[#111113] p-3">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#10B981]">
+                          04 / Enterprise Ecosystem
+                        </span>
+                        <p className="mt-1 font-mono text-xs font-medium text-[#F4F1EA]">
+                          Workday, SAP, Oracle ATS, HubSpot
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#8E8B84]">
+                          Workable, Kombo &amp; subscription billing
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Well-explained single-column impact bullets */}
                   {exp.highlights?.length > 0 && (

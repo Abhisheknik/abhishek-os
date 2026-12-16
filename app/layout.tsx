@@ -38,6 +38,7 @@ const cormorantGaramond = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://abhishek-os-rust.vercel.app"),
   title: "Abhishek Nikam | Full Stack .NET Engineer",
   description:
     "Full Stack Software Engineer with 2+ years of experience building enterprise .NET 8/9 and Angular 19 applications, sketching, writing shayari, and listening to ghazals after hours.",

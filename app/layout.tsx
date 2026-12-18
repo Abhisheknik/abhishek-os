@@ -1,17 +1,11 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import {
-  Instrument_Serif,
-  Inter,
-  JetBrains_Mono,
-  Cormorant_Garamond,
-} from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 
-const instrumentSerif = Instrument_Serif({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -24,28 +18,22 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });
 
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-shayari",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://abhishek-os-rust.vercel.app"),
-  title: "Abhishek Nikam | Full Stack .NET Engineer",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://abhishek-os-rust.vercel.app"
+  ),
+  title: "Abhishek Waman Nikam | Full-Stack .NET & AI-Assisted Engineer",
   description:
-    "Full Stack Software Engineer with 2+ years of experience building enterprise .NET 8/9 and Angular 19 applications, sketching, writing shayari, and listening to ghazals after hours.",
+    "Interactive 6-key 3D mechanical macro-pad portfolio of Abhishek Nikam. Full-Stack .NET 8/9, Angular 19, PostgreSQL, SQL Server, and AI-assisted systems.",
   openGraph: {
-    title: "Abhishek Nikam | Full Stack .NET Engineer",
+    title: "Abhishek Waman Nikam | Full-Stack .NET & AI-Assisted Engineer",
     description:
-      "Building resilient backend systems & thoughtful digital experiences. C# / .NET 8 & 9 • Angular 19.",
+      "Interactive 6-key 3D mechanical macro-pad portfolio. .NET 9, Angular 19, VigilHook, and iMocha enterprise systems.",
     type: "website",
   },
   robots: { index: true, follow: true },
@@ -57,11 +45,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} ${cormorantGaramond.variable}`}
+      className={`scroll-smooth ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="font-sans antialiased selection:bg-amber-500/25 selection:text-amber-200"
+        className="font-sans antialiased bg-[#EAE7E1] text-[#1F1D1A] selection:bg-[#B83A2D]/15 selection:text-[#B83A2D]"
       >
         {children}
       </body>

@@ -152,6 +152,37 @@ export default function VigilHookPipeline() {
           );
         })}
       </div>
+
+      {/* Before / After Zero-PII & Schema Repair Diff */}
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-hairline pt-4">
+        <div className="rounded-xl border border-red-500/20 bg-red-950/20 p-3.5">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-red-400">
+            <span>Before // Drifted Payload + PII</span>
+            <span>RAW INGEST</span>
+          </div>
+          <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed text-zinc-300">
+{`{
+  "userEmail": "ananya@acme.io",
+  "cust_phone": "+91-98201-44120",
+  "amount_str": "499.00"
+}`}
+          </pre>
+        </div>
+
+        <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-3.5">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-telemetryGreen">
+            <span>After // Zero-PII + Repaired (&lt;1ms)</span>
+            <span>DISPATCHED</span>
+          </div>
+          <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-relaxed text-zinc-200">
+{`{
+  "email": "[REDACTED_EMAIL]",
+  "phone": "[REDACTED_PHONE]",
+  "amountCents": 49900
+}`}
+          </pre>
+        </div>
+      </div>
     </div>
   );
 }

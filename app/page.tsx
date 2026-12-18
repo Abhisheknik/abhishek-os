@@ -1,22 +1,30 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { ArrowDown, Palette, Download, Github, Linkedin, Lock, Sparkles } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import { usePortfolioData } from "@/hooks/usePortfolioData";
 import type { EditorialProject } from "@/types";
 import type { PersonalEntry } from "@/data/portfolio";
-import EngineeringSection from "@/components/editorial/EngineeringSection";
-import ExperienceSection from "@/components/editorial/ExperienceSection";
-import PersonalSection from "@/components/editorial/PersonalSection";
-import ContactSection from "@/components/editorial/ContactSection";
+import MacroPadHero, {
+  MACRO_KEYS,
+  playSwitchThock,
+  type MacroSectionKey,
+} from "@/components/editorial/MacroPadHero";
+import MacroPadSections from "@/components/editorial/MacroPadSections";
 import RoleFitDrawer from "@/components/editorial/RoleFitDrawer";
+import InteractiveDrawer from "@/components/editorial/InteractiveDrawer";
 import OwnerProtocol from "@/components/owner/OwnerProtocol";
 
 export default function Home() {
   const { data, refresh, setData } = usePortfolioData();
+  const [activeKey, setActiveKey] = useState<MacroSectionKey>("HOME");
+  const [muted, setMuted] = useState(false);
   const [ownerOpen, setOwnerOpen] = useState(false);
   const [roleFitOpen, setRoleFitOpen] = useState(false);
+  const [interactiveOpen, setInteractiveOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [ownerUnlocked, setOwnerUnlocked] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const [nowStatus, setNowStatus] = useState({
     reading: "White Nights (Dostoevsky)",
     listening: "Indian Classical & Ghazals",
@@ -26,6 +34,19 @@ export default function Home() {
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const selectKey = useCallback(
+    (key: MacroSectionKey, scrollToContent = false) => {
+      playSwitchThock(audioCtxRef, muted);
+      setActiveKey(key);
+      if (scrollToContent && contentRef.current) {
+        contentRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    [muted]
+  );
 
   useEffect(() => {
     fetch("/api/cms/now", { cache: "no-store" })
@@ -35,8 +56,11 @@ export default function Home() {
       })
       .catch(() => {});
 
-    // Track anonymous page view once per session
     try {
+      if (localStorage.getItem("abhishek_theme") === "dark") {
+        setDarkMode(true);
+        document.documentElement.classList.add("dark");
+      }
       if (!sessionStorage.getItem("abhishek_pv_logged")) {
         sessionStorage.setItem("abhishek_pv_logged", "1");
         fetch("/api/analytics", {
@@ -48,6 +72,91 @@ export default function Home() {
     } catch {
       // ignore
     }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setInteractiveOpen((v) => !v);
+        return;
+      }
+
+      if (e.key === "Escape" && helpOpen) {
+        setHelpOpen(false);
+        return;
+      }
+
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        ownerOpen ||
+        roleFitOpen ||
+        interactiveOpen
+      ) {
+        return;
+      }
+
+      if (e.key === "?" || e.key === "/") {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+        return;
+      }
+
+      const lower = e.key.toLowerCase();
+      if (lower === "d") {
+        setDarkMode((prev) => {
+          const next = !prev;
+          document.documentElement.classList.toggle("dark", next);
+          try {
+            localStorage.setItem("abhishek_theme", next ? "dark" : "light");
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+        return;
+      }
+      if (lower === "s") {
+        setMuted((m) => !m);
+        return;
+      }
+
+      const letterMap: Record<string, MacroSectionKey> = {
+        h: "HOME",
+        w: "WORK",
+        e: "EXP",
+        p: "PROJ",
+        c: "CRAFT",
+        m: "CONTACT",
+        t: "CONTACT",
+      };
+      const match = MACRO_KEYS.find((k) => k.hotkey === e.key);
+      const targetKey = match?.id ?? letterMap[lower];
+      if (targetKey) {
+        selectKey(targetKey);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectKey, ownerOpen, roleFitOpen, interactiveOpen, helpOpen]);
+
+  const toggleDarkMode = useCallback(() => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem("abhishek_theme", next ? "dark" : "light");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   }, []);
 
   const showToast = useCallback((msg: string) => {
@@ -72,7 +181,7 @@ export default function Home() {
 
   const copyPitch = () => {
     const pitch = [
-      "Abhishek Nikam — Full Stack .NET Engineer (2+ yrs, Pune, India)",
+      "Abhishek Waman Nikam | Full-Stack .NET & AI-Assisted Engineer (Pune / Remote)",
       "• iMocha: Migrated .NET Framework 4.5 -> .NET 8 & ASP.NET MVC -> Angular 19; built SQL Server Report Engine (20,000+ candidates), Playwright PDF Engine, and Workday/SAP/HubSpot integrations.",
       "• Open Source: Built VigilHook (.NET 9, System.Threading.Channels, Zero-PII, <1ms deterministic schema repair) & Multi-Agent AI Pipeline (75% token reduction).",
       `• Contact: ${data.profile.email} | ${data.profile.linkedin} | ${data.profile.github}`,
@@ -115,259 +224,174 @@ export default function Home() {
 
   return (
     <>
-      {/* Subtle 3% Film Grain Overlay */}
-      <div className="film-grain" aria-hidden="true" />
-
       {/* Toast Notification */}
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-hairline bg-studioElevated px-4 py-3 text-xs sm:text-sm font-medium text-archiveCream shadow-2xl transition-all duration-300 ${
+        className={`pointer-events-none fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-[#1F1D1A]/15 bg-[#F4F1EA] px-4 py-3 text-xs sm:text-sm font-medium text-[#1F1D1A] shadow-xl transition-all duration-300 ${
           toastVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
         }`}
       >
-        <span className="h-2 w-2 rounded-full bg-telemetryGreen" />
+        <span className="h-2 w-2 rounded-full bg-[#C43D2C]" />
         <span>{toastMsg}</span>
       </div>
 
-      {/* 1. TOP STICKY NAVIGATION BAR */}
-      <header className="sticky top-0 z-30 border-b border-hairline bg-filmBlack/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-6 py-4">
-          {/* Left: Name & Status Indicator */}
-          <a href="#" className="flex items-center gap-2.5">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-telemetryGreen" title="Open to Work" />
-            <span className="font-mono text-xs sm:text-sm font-semibold tracking-wider text-archiveCream">
-              ABHISHEK NIKAM
-            </span>
-            <span className="hidden lg:inline font-mono text-xs text-[#8E8B84]">
-              &bull; Pune, India &bull; Open to Work
-            </span>
-          </a>
+      {/* FULL-SCREEN 3D MACRO-PAD HERO */}
+      <MacroPadHero
+        activeKey={activeKey}
+        onSelectKey={(k) => selectKey(k, false)}
+        ownerUnlocked={ownerUnlocked}
+        onOpenOwner={() => setOwnerOpen(true)}
+        onOpenInteractive={() => setInteractiveOpen(true)}
+        onScrollToContent={() =>
+          contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+        darkMode={darkMode}
+        onToggleDarkMode={toggleDarkMode}
+        onOpenHelp={() => setHelpOpen(true)}
+      />
 
-          {/* Center: 4 Clean Anchor Links */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 text-xs sm:text-sm font-medium text-zinc-400"
-          >
-            <a href="#engineering" className="hover:text-archiveCream transition-colors">
-              Engineering
-            </a>
-            <a href="#experience" className="hover:text-archiveCream transition-colors">
-              Experience
-            </a>
-            <a href="#personal" className="hover:text-archiveCream transition-colors">
-              Personal Side
-            </a>
-            <a href="#contact" className="hover:text-archiveCream transition-colors">
-              Contact
-            </a>
-          </nav>
+      {/* ACCESSIBLE PILL BAR + ACTIVE SECTION DRAWER BELOW HERO */}
+      <div ref={contentRef} className="relative z-10 bg-[#EAE7E1] pt-8">
+        <div className="mx-auto max-w-[1060px] px-4 sm:px-6 mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {MACRO_KEYS.map((k) => {
+              const isCurrent = activeKey === k.id;
+              return (
+                <button
+                  key={k.id}
+                  type="button"
+                  onClick={() => selectKey(k.id)}
+                  className={`tactile-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                    isCurrent
+                      ? k.id === "CONTACT"
+                        ? "border-[#C43D2C] bg-[#C43D2C] text-[#F4F1EA]"
+                        : "border-[#1F1D1A] bg-[#1F1D1A] text-[#F4F1EA]"
+                      : "border-[#1F1D1A]/12 bg-[#F4F1EA]/85 text-[#5A554E] hover:border-[#C43D2C]/40 hover:text-[#1F1D1A]"
+                  }`}
+                >
+                  <span className="opacity-60">{k.hotkey}</span>
+                  <span>{k.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Right: Single Subtle Owner Studio Lock Button */}
           <button
             type="button"
-            onClick={() => setOwnerOpen(true)}
-            aria-label="Open Owner Studio"
-            className="tactile-btn inline-flex items-center gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-1.5 font-mono text-xs text-zinc-400 hover:border-filmAmber/50 hover:text-filmAmber"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Unmute switch sound" : "Mute switch sound"}
+            className="tactile-btn inline-flex items-center gap-1.5 rounded-lg border border-[#1F1D1A]/12 bg-[#F4F1EA]/85 px-3 py-1.5 font-mono text-xs text-[#5A554E] hover:text-[#1F1D1A]"
           >
-            <Lock
-              className={`h-3.5 w-3.5 ${
-                ownerUnlocked ? "text-telemetryGreen" : "text-zinc-500"
-              }`}
-            />
-            <span>Owner Studio</span>
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-[#C43D2C]" />}
+            <span>{muted ? "Sound Off" : "Switch Thock On"}</span>
           </button>
         </div>
 
-        {/* Mobile Compact Sub-Nav */}
-        <nav
-          aria-label="Mobile Navigation"
-          className="flex md:hidden items-center justify-center gap-5 border-t border-hairline/70 px-4 py-2 text-xs font-medium text-zinc-400"
-        >
-          <a href="#engineering" className="hover:text-archiveCream">
-            Engineering
-          </a>
-          <a href="#experience" className="hover:text-archiveCream">
-            Experience
-          </a>
-          <a href="#personal" className="hover:text-archiveCream">
-            Personal Side
-          </a>
-          <a href="#contact" className="hover:text-archiveCream">
-            Contact
-          </a>
-        </nav>
-      </header>
-
-      <main className="mx-auto max-w-[1040px] px-6 pt-14 pb-28 sm:pt-20">
-        {/* 2. EDITORIAL HERO */}
-        <section className="pb-20 sm:pb-24">
-          <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-studioSurface px-3.5 py-1.5 font-mono text-[11px] sm:text-xs font-medium tracking-wider text-zinc-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-telemetryGreen" />
-            <span>FULL STACK .NET ENGINEER &bull; C# / .NET 8 &amp; 9 &bull; ANGULAR 19</span>
-          </div>
-
-          <h1 className="mt-6 max-w-4xl font-serif text-4xl font-normal leading-[1.06] tracking-[-0.015em] text-archiveCream sm:text-6xl lg:text-[4.5rem]">
-            Building <span className="italic text-telemetryGreen">resilient backend systems</span>{" "}
-            &amp; thoughtful digital experiences.
-          </h1>
-
-          <p className="mt-6 max-w-3xl text-base sm:text-lg leading-relaxed text-[#D4D1C9] font-normal">
-            {data.profile.summary}
-          </p>
-
-          {/* 3 Clean Primary Actions + Social Links */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#engineering"
-              className="tactile-btn inline-flex items-center gap-2 rounded-xl bg-archiveCream px-5 py-3 text-xs sm:text-sm font-bold text-filmBlack hover:bg-white"
-            >
-              <span>View Engineering Work</span>
-              <ArrowDown className="h-4 w-4" />
-            </a>
-
-            <a
-              href="#personal"
-              className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-filmAmber/40 bg-amber-500/10 px-5 py-3 text-xs sm:text-sm font-semibold text-filmAmber hover:bg-amber-500/20"
-            >
-              <Palette className="h-4 w-4" />
-              <span>Explore Personal Side</span>
-            </a>
-
-            <a
-              href="/api/cv?download=1"
-              download="Abhishek_Nikam_CV.pdf"
-              onClick={() => trackEvent("cv_download")}
-              className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-hairline bg-studioSurface px-4 py-3 text-xs sm:text-sm font-semibold text-zinc-200 hover:border-zinc-600 hover:text-white"
-            >
-              <Download className="h-4 w-4 text-zinc-400" />
-              <span>Download Resume</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                trackEvent("role_fit");
-                setRoleFitOpen(true);
-              }}
-              className="tactile-btn inline-flex items-center gap-2 rounded-xl border border-telemetryGreen/40 bg-telemetryGreen/10 px-4 py-3 text-xs sm:text-sm font-semibold text-telemetryGreen hover:bg-telemetryGreen/20"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Match Job Description</span>
-            </button>
-
-            <div className="flex items-center gap-2 sm:ml-2">
-              <a
-                href={data.profile.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-filmBlack px-3.5 py-3 text-xs font-mono text-zinc-300 hover:border-zinc-600 hover:text-white"
-              >
-                <Github className="h-3.5 w-3.5 text-zinc-400" />
-                <span>GitHub ↗</span>
-              </a>
-              <a
-                href={data.profile.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-filmBlack px-3.5 py-3 text-xs font-mono text-zinc-300 hover:border-zinc-600 hover:text-white"
-              >
-                <Linkedin className="h-3.5 w-3.5 text-zinc-400" />
-                <span>LinkedIn ↗</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Scannable Highlights Strip */}
-          <div className="mt-14 grid grid-cols-1 gap-4 rounded-2xl border border-hairline bg-studioSurface p-5 sm:grid-cols-3 sm:p-6">
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E8B84]">
-                Core Stack
-              </span>
-              <p className="mt-1 font-serif text-xl sm:text-2xl text-archiveCream">
-                .NET 8/9, C#, ASP.NET Core &amp; Angular 19
-              </p>
-            </div>
-            <div className="sm:border-l sm:border-hairline sm:pl-6">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E8B84]">
-                Production Scale
-              </span>
-              <p className="mt-1 font-serif text-xl sm:text-2xl text-telemetryGreen">
-                20,000+ Candidates Served at iMocha
-              </p>
-            </div>
-            <div className="sm:border-l sm:border-hairline sm:pl-6">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E8B84]">
-                Beyond the Terminal
-              </span>
-              <p className="mt-1 font-serif text-xl sm:text-2xl text-filmAmber">
-                Charcoal Art, Shayari &amp; Dream: Japan
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. SECTION 01 — ENGINEERING WORK */}
-        <EngineeringSection projects={data.projects} />
-
-        {/* 4. SECTION 02 — EXPERIENCE & CREDENTIALS */}
-        <ExperienceSection
-          experience={data.experience}
-          education={data.education}
-          skills={data.skills}
-          certifications={data.certifications}
-        />
-
-        {/* 5. SECTION 03 — BEYOND CODE — PERSONAL SIDE */}
-        <PersonalSection entries={data.personalEntries} />
-
-        {/* 6. SECTION 04 — GET IN TOUCH */}
-        <ContactSection
-          email={data.profile.email}
-          location={data.profile.location}
-          github={data.profile.github}
-          linkedin={data.profile.linkedin}
-          onCopyEmail={copyEmail}
-          onCopyPitch={copyPitch}
-        />
-      </main>
+        <main>
+          <MacroPadSections
+            activeKey={activeKey}
+            data={data}
+            onSelectKey={(k) => selectKey(k)}
+            onOpenInteractive={() => setInteractiveOpen(true)}
+            onOpenRoleFit={() => {
+              trackEvent("role_fit");
+              setRoleFitOpen(true);
+            }}
+            onCopyEmail={copyEmail}
+            onCopyPitch={copyPitch}
+            onTrackCv={() => trackEvent("cv_download")}
+          />
+        </main>
+      </div>
 
       {/* Minimal "Now" Status Strip */}
-      <div className="border-t border-hairline bg-[#0D0D10] py-4">
-        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-6 font-mono text-[11px] text-[#8E8B84]">
+      <div className="relative z-10 border-t border-[#1F1D1A]/12 bg-[#F4F1EA]/65 py-4">
+        <div className="mx-auto flex max-w-[1060px] flex-wrap items-center justify-between gap-3 px-6 font-mono text-[11px] text-[#5A554E]">
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-            <span className="uppercase tracking-wider text-zinc-400 font-semibold">NOW</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C43D2C]" />
+            <span className="uppercase tracking-wider text-[#1F1D1A] font-semibold">NOW</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             <span>
-              Reading: <strong className="font-normal text-[#F4F1EA]">{nowStatus.reading}</strong>
+              Reading: <strong className="font-medium text-[#1F1D1A]">{nowStatus.reading}</strong>
             </span>
             <span>
-              Listening: <strong className="font-normal text-[#F4F1EA]">{nowStatus.listening}</strong>
+              Listening: <strong className="font-medium text-[#1F1D1A]">{nowStatus.listening}</strong>
             </span>
             <span>
-              Studying: <strong className="font-normal text-[#F4F1EA]">{nowStatus.studying}</strong>
+              Studying: <strong className="font-medium text-[#1F1D1A]">{nowStatus.studying}</strong>
             </span>
             <span>
-              Building: <strong className="font-normal text-[#10B981]">{nowStatus.building}</strong>
+              Building: <strong className="font-medium text-[#C43D2C]">{nowStatus.building}</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* Minimal Public Footer */}
-      <footer className="border-t border-hairline py-8">
-        <div className="mx-auto flex max-w-[1040px] flex-col sm:flex-row items-center justify-between gap-3 px-6 font-mono text-xs text-[#8E8B84]">
-          <p>&copy; 2026 Abhishek Nikam &bull; Pune, Maharashtra, India</p>
-          <p>Full Stack .NET Engineer &bull; Sketchbook &amp; Verses</p>
+      <footer className="relative z-10 border-t border-[#1F1D1A]/12 bg-[#EAE7E1] py-6">
+        <div className="mx-auto flex max-w-[1060px] flex-col sm:flex-row items-center justify-between gap-3 px-6 font-mono text-xs text-[#5A554E]">
+          <p>&copy; 2026 Abhishek Waman Nikam &bull; Pune, India</p>
+          <p>Backend Systems &bull; Creative Architecture</p>
         </div>
       </footer>
+
+      {/* INTERACTIVE AI & TERMINAL DRAWER (Ctrl+K) */}
+      <InteractiveDrawer open={interactiveOpen} onClose={() => setInteractiveOpen(false)} />
 
       {/* RECRUITER ROLE FIT AI DRAWER */}
       <RoleFitDrawer open={roleFitOpen} onClose={() => setRoleFitOpen(false)} />
 
-      {/* 7. OWNER-ONLY 'OWNER STUDIO' DRAWER */}
+      {/* KEYBOARD SHORTCUT CHEAT-SHEET MODAL (?) */}
+      {helpOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setHelpOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-[#1F1D1A]/15 bg-[#F4F1EA] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#1F1D1A]/12 pb-3">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#B83A2D]">
+                KEYBOARD SHORTCUTS
+              </span>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="font-mono text-xs text-[#5A554E] hover:text-[#1F1D1A]"
+              >
+                [ ESC ]
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs">
+              {[
+                ["H / 1", "Home"],
+                ["W / 2", "Work"],
+                ["E / 3", "Experience"],
+                ["P / 4", "Projects"],
+                ["C / 5", "Craft"],
+                ["M / 6", "Contact"],
+                ["D", "Dark / Light"],
+                ["S", "Mute / Unmute"],
+                ["Ctrl + K", "AI / CLI Drawer"],
+                ["?", "This Cheat-Sheet"],
+              ].map(([k, desc]) => (
+                <div
+                  key={k}
+                  className="flex items-center justify-between rounded-lg border border-[#1F1D1A]/12 bg-[#EAE7E1]/60 px-3 py-2"
+                >
+                  <span className="font-semibold text-[#B83A2D]">{k}</span>
+                  <span className="text-[#5A554E]">{desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* OWNER-ONLY 'OWNER STUDIO' DRAWER */}
       <OwnerProtocol
         open={ownerOpen}
         onClose={() => setOwnerOpen(false)}

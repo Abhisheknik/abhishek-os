@@ -126,18 +126,18 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1F1D1A]/50 backdrop-blur-xs"
     >
-      <div className="h-full w-full max-w-lg border-l border-hairline bg-studioSurface p-6 sm:p-7 shadow-2xl overflow-y-auto animate-drawer flex flex-col justify-between">
+      <div className="h-full w-full max-w-lg border-l border-[#1F1D1A]/15 bg-[#F5F1E6] p-6 sm:p-7 shadow-2xl overflow-y-auto animate-drawer flex flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between border-b border-hairline pb-4">
+          <div className="flex items-center justify-between border-b border-[#1F1D1A]/15 pb-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-telemetryGreen" />
+              <Sparkles className="h-4 w-4 text-[#B83A2D]" />
               <div>
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-telemetryGreen">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B83A2D]">
                   Role Fit Analyzer
                 </span>
-                <h3 className="text-sm font-bold text-archiveCream">
+                <h3 className="text-sm font-bold text-[#1F1D1A]">
                   Match Job Description to Evidence
                 </h3>
               </div>
@@ -147,7 +147,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
               type="button"
               onClick={onClose}
               aria-label="Close Role Fit Drawer"
-              className="rounded-lg border border-hairline bg-filmBlack p-1.5 text-zinc-400 hover:text-white"
+              className="rounded-lg border border-[#1F1D1A]/15 bg-[#EDE8DA] p-1.5 text-[#5A554E] hover:text-[#1F1D1A]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -155,7 +155,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
 
           <div className="mt-5 space-y-4">
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-2">
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-[#5A554E] mb-2">
                 Quick Role Presets
               </span>
               <div className="flex flex-wrap gap-2">
@@ -167,7 +167,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
                       setJd(preset.jd);
                       analyze(preset.jd);
                     }}
-                    className="rounded-lg border border-hairline bg-filmBlack px-3 py-1.5 font-mono text-[11px] text-zinc-300 hover:border-telemetryGreen/50 hover:text-telemetryGreen transition-colors"
+                    className="rounded-lg border border-[#1F1D1A]/15 bg-[#EDE8DA]/70 px-3 py-1.5 font-mono text-[11px] text-[#1F1D1A] hover:border-[#B83A2D]/50 hover:text-[#B83A2D] transition-colors"
                   >
                     {preset.label}
                   </button>
@@ -176,7 +176,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+              <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                 Paste Job Description or Requirements
               </label>
               <textarea
@@ -184,7 +184,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
                 value={jd}
                 onChange={(e) => setJd(e.target.value)}
                 placeholder="Paste a .NET, Angular, Backend, or Full Stack job description..."
-                className="mt-1.5 w-full rounded-xl border border-hairline bg-filmBlack px-3.5 py-2.5 text-xs text-archiveCream placeholder-zinc-600 focus:border-telemetryGreen focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/50 px-3.5 py-2.5 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
               />
             </div>
 
@@ -192,7 +192,7 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
               type="button"
               onClick={() => analyze()}
               disabled={loading || !jd.trim()}
-              className="tactile-btn w-full inline-flex items-center justify-center gap-2 rounded-xl bg-telemetryGreen px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-emerald-400 disabled:opacity-50"
+              className="tactile-btn w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1F1D1A] px-4 py-2.5 font-mono text-xs font-bold text-[#F5F1E6] hover:bg-[#B83A2D] disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -208,31 +208,31 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
             </button>
 
             {aiAnswer && (
-              <div className="rounded-xl border border-telemetryGreen/30 bg-filmBlack p-4 space-y-2 animate-fade-up">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-telemetryGreen">
+              <div className="rounded-xl border border-[#2D5A3F]/30 bg-[#EDE8DA]/70 p-4 space-y-2 animate-fade-up">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2D5A3F]">
                   AI Evidence Breakdown
                 </span>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#D4D1C9] whitespace-pre-line">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#1F1D1A] whitespace-pre-line">
                   {aiAnswer}
                 </p>
               </div>
             )}
 
             {heuristic && (
-              <div className="rounded-xl border border-telemetryGreen/30 bg-filmBlack p-4 space-y-3 animate-fade-up">
+              <div className="rounded-xl border border-[#2D5A3F]/30 bg-[#EDE8DA]/70 p-4 space-y-3 animate-fade-up">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-telemetryGreen">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2D5A3F]">
                     Evidence Breakdown
                   </span>
-                  <span className="rounded-full border border-telemetryGreen/30 bg-telemetryGreen/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-telemetryGreen">
+                  <span className="rounded-full border border-[#2D5A3F]/30 bg-[#2D5A3F]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2D5A3F]">
                     {heuristic.score}
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-[#D4D1C9]">{heuristic.summary}</p>
-                <ul className="space-y-2 text-xs text-[#D4D1C9]">
+                <p className="text-xs leading-relaxed text-[#5A554E]">{heuristic.summary}</p>
+                <ul className="space-y-2 text-xs text-[#1F1D1A]">
                   {heuristic.matches.map((m, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-telemetryGreen" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D5A3F]" />
                       <span>{m}</span>
                     </li>
                   ))}
@@ -242,9 +242,9 @@ export default function RoleFitDrawer({ open, onClose }: Props) {
           </div>
         </div>
 
-        <div className="mt-6 border-t border-hairline pt-4 font-mono text-[11px] text-zinc-500 flex items-center justify-between">
+        <div className="mt-6 border-t border-[#1F1D1A]/15 pt-4 font-mono text-[11px] text-[#5A554E] flex items-center justify-between">
           <span>Powered by abhishek-os Evidence Engine</span>
-          <a href="/api/cv?download=1" className="text-telemetryGreen hover:underline">
+          <a href="/api/cv?download=1" className="text-[#B83A2D] hover:underline font-medium">
             Download CV &rarr;
           </a>
         </div>

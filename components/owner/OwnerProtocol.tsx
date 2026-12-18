@@ -664,23 +664,23 @@ export default function OwnerProtocol({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1F1D1A]/50 backdrop-blur-xs"
     >
-      <div className="h-full w-full max-w-md border-l border-hairline bg-studioSurface p-6 sm:p-7 shadow-2xl overflow-y-auto animate-drawer flex flex-col justify-between">
+      <div className="h-full w-full max-w-md border-l border-[#1F1D1A]/15 bg-[#F5F1E6] p-6 sm:p-7 shadow-2xl overflow-y-auto animate-drawer flex flex-col justify-between">
         <div>
           {/* Drawer Header */}
-          <div className="flex items-center justify-between border-b border-hairline pb-4">
+          <div className="flex items-center justify-between border-b border-[#1F1D1A]/15 pb-4">
             <div className="flex items-center gap-2">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isUnlocked ? "bg-telemetryGreen" : "bg-filmAmber"
+                  isUnlocked ? "bg-[#2D5A3F]" : "bg-[#B83A2D]"
                 }`}
               />
               <div>
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B83A2D]">
                   Owner Studio
                 </span>
-                <h3 id="cms-drawer-title" className="text-sm font-bold text-archiveCream">
+                <h3 id="cms-drawer-title" className="text-sm font-bold text-[#1F1D1A]">
                   Protected Workspace
                 </h3>
               </div>
@@ -690,7 +690,7 @@ export default function OwnerProtocol({
               type="button"
               onClick={onClose}
               aria-label="Close Owner Studio"
-              className="rounded-lg border border-hairline bg-filmBlack p-1.5 text-zinc-400 hover:text-white"
+              className="rounded-lg border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-1.5 text-[#5A554E] hover:text-[#1F1D1A]"
             >
               <svg
                 className="h-4 w-4"
@@ -707,8 +707,8 @@ export default function OwnerProtocol({
           {/* VIEW A: LOCKED AUTHENTICATION SCREEN */}
           {!isUnlocked ? (
             <div className="mt-6">
-              <div className="rounded-2xl border border-hairline bg-filmBlack p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-filmAmber">
+              <div className="rounded-2xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B83A2D]/30 bg-[#B83A2D]/10 text-[#B83A2D]">
                   <svg
                     className="h-5 w-5"
                     fill="none"
@@ -724,10 +724,10 @@ export default function OwnerProtocol({
                   </svg>
                 </div>
 
-                <h4 className="mt-4 text-base font-bold text-archiveCream">
+                <h4 className="mt-4 text-base font-bold text-[#1F1D1A]">
                   Owner Authentication Required
                 </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5A554E]">
                   Private credentials, deployment links, and live Supabase portfolio publishing
                   controls are restricted to Abhishek Nikam.
                 </p>
@@ -736,7 +736,7 @@ export default function OwnerProtocol({
                   <div>
                     <label
                       htmlFor="owner-passcode-input"
-                      className="block font-mono text-[11px] font-semibold uppercase text-zinc-400"
+                      className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]"
                     >
                       Owner Passcode
                     </label>
@@ -747,7 +747,7 @@ export default function OwnerProtocol({
                       onChange={(e) => setPassInput(e.target.value)}
                       placeholder="Enter owner passcode..."
                       autoFocus
-                      className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3.5 py-2.5 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3.5 py-2.5 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                     />
                     {authError && (
                       <p className="mt-1.5 font-mono text-[11px] text-rose-400">{authError}</p>
@@ -757,7 +757,7 @@ export default function OwnerProtocol({
                   <button
                     type="submit"
                     disabled={authenticating}
-                    className="tactile-btn w-full rounded-xl bg-filmAmber px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-amber-400 disabled:opacity-60"
+                    className="tactile-btn w-full rounded-xl bg-[#B83A2D] px-4 py-2.5 font-mono text-xs font-bold text-[#F5F1E6] hover:bg-[#9E2F23] disabled:opacity-60"
                   >
                     {authenticating ? "Verifying..." : "Unlock Owner Studio"}
                   </button>
@@ -768,96 +768,96 @@ export default function OwnerProtocol({
             /* VIEW B: UNLOCKED OWNER CONTROLS */
             <div className="mt-5 space-y-6">
               {/* Session Bar */}
-              <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5">
+              <div className="flex items-center justify-between rounded-xl border border-[#2D5A3F]/30 bg-[#2D5A3F]/10 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-telemetryGreen" />
-                  <span className="font-mono text-[11px] font-semibold text-telemetryGreen">
+                  <span className="h-2 w-2 rounded-full bg-[#2D5A3F]" />
+                  <span className="font-mono text-[11px] font-semibold text-[#2D5A3F]">
                     OWNER SESSION ACTIVE
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={lockStudio}
-                  className="rounded-lg border border-hairline bg-filmBlack px-2.5 py-1 font-mono text-[11px] font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300 transition-colors"
+                  className="rounded-lg border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1F1D1A] hover:border-rose-500/50 hover:text-rose-300 transition-colors"
                 >
                   Lock Studio
                 </button>
               </div>
 
               {/* Portfolio Telemetry (Owner Only) */}
-              <div className="rounded-xl border border-hairline bg-filmBlack p-4">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-telemetryGreen">
+              <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2D5A3F]">
                   Portfolio Telemetry
                 </span>
                 <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
-                    <p className="font-mono text-sm font-bold text-archiveCream">{metrics.page_view}</p>
-                    <p className="font-mono text-[9px] text-zinc-500">VIEWS</p>
+                  <div className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] p-2">
+                    <p className="font-mono text-sm font-bold text-[#1F1D1A]">{metrics.page_view}</p>
+                    <p className="font-mono text-[9px] text-[#5A554E]">VIEWS</p>
                   </div>
-                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
-                    <p className="font-mono text-sm font-bold text-telemetryGreen">{metrics.cv_download}</p>
-                    <p className="font-mono text-[9px] text-zinc-500">CV DLs</p>
+                  <div className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] p-2">
+                    <p className="font-mono text-sm font-bold text-[#2D5A3F]">{metrics.cv_download}</p>
+                    <p className="font-mono text-[9px] text-[#5A554E]">CV DLs</p>
                   </div>
-                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
-                    <p className="font-mono text-sm font-bold text-filmAmber">{metrics.role_fit}</p>
-                    <p className="font-mono text-[9px] text-zinc-500">JD FIT</p>
+                  <div className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] p-2">
+                    <p className="font-mono text-sm font-bold text-[#B83A2D]">{metrics.role_fit}</p>
+                    <p className="font-mono text-[9px] text-[#5A554E]">JD FIT</p>
                   </div>
-                  <div className="rounded-lg border border-hairline bg-studioSurface p-2">
-                    <p className="font-mono text-sm font-bold text-archiveCream">{metrics.pitch_copied}</p>
-                    <p className="font-mono text-[9px] text-zinc-500">PITCH</p>
+                  <div className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] p-2">
+                    <p className="font-mono text-sm font-bold text-[#1F1D1A]">{metrics.pitch_copied}</p>
+                    <p className="font-mono text-[9px] text-[#5A554E]">PITCH</p>
                   </div>
                 </div>
               </div>
 
               {/* (a) Private Credential Vault & Quick Links */}
-              <div className="rounded-xl border border-hairline bg-filmBlack p-4">
+              <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B83A2D]">
                     Private Credential Vault &amp; Links
                   </span>
-                  <span className="font-mono text-[10px] text-zinc-500">OWNER ONLY</span>
+                  <span className="font-mono text-[10px] text-[#5A554E]">OWNER ONLY</span>
                 </div>
 
                 <div className="mt-3 space-y-2 text-xs">
-                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
-                    <span className="text-zinc-400">GitHub Profile</span>
+                  <div className="flex items-center justify-between rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2">
+                    <span className="text-[#5A554E]">GitHub Profile</span>
                     <a
                       href="https://github.com/Abhisheknik"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-zinc-200 hover:text-filmAmber"
+                      className="font-mono text-[#1F1D1A] hover:text-[#B83A2D]"
                     >
                       github.com/Abhisheknik ↗
                     </a>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
-                    <span className="text-zinc-400">LinkedIn Profile</span>
+                  <div className="flex items-center justify-between rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2">
+                    <span className="text-[#5A554E]">LinkedIn Profile</span>
                     <a
                       href="https://www.linkedin.com/in/abhisheknikamdev"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-zinc-200 hover:text-filmAmber"
+                      className="font-mono text-[#1F1D1A] hover:text-[#B83A2D]"
                     >
                       in/abhisheknikamdev ↗
                     </a>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
-                    <span className="text-zinc-400">Live Portfolio URL</span>
+                  <div className="flex items-center justify-between rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2">
+                    <span className="text-[#5A554E]">Live Portfolio URL</span>
                     <a
                       href="https://abhishek-os-rust.vercel.app"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-zinc-200 hover:text-telemetryGreen"
+                      className="font-mono text-[#1F1D1A] hover:text-[#2D5A3F]"
                     >
                       abhishek-os-rust ↗
                     </a>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-hairline bg-studioSurface px-3 py-2">
-                    <span className="text-zinc-400">Direct Email</span>
+                  <div className="flex items-center justify-between rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2">
+                    <span className="text-[#5A554E]">Direct Email</span>
                     <button
                       type="button"
                       onClick={() => copyVaultItem("abhisheknikam006n@gmail.com")}
-                      className="font-mono text-filmAmber hover:underline"
+                      className="font-mono text-[#B83A2D] hover:underline"
                     >
                       abhisheknikam006n@gmail.com
                     </button>
@@ -866,18 +866,18 @@ export default function OwnerProtocol({
               </div>
 
               {/* (b) Custom Resume / CV Upload */}
-              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+              <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-telemetryGreen">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2D5A3F]">
                     Resume / CV Upload
                   </span>
-                  <span className="font-mono text-[10px] text-zinc-500">PDF &bull; MAX 4MB</span>
+                  <span className="font-mono text-[10px] text-[#5A554E]">PDF &bull; MAX 4MB</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2 text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs">
                   <div className="truncate">
-                    <p className="font-mono text-zinc-200 truncate">{cvInfo.filename}</p>
-                    <p className="font-mono text-[10px] text-zinc-500">
+                    <p className="font-mono text-[#1F1D1A] truncate">{cvInfo.filename}</p>
+                    <p className="font-mono text-[10px] text-[#5A554E]">
                       {cvInfo.custom && cvInfo.updated_at
                         ? `Updated ${new Date(cvInfo.updated_at).toLocaleDateString()}`
                         : "Serving bundled public/cv.pdf"}
@@ -887,14 +887,14 @@ export default function OwnerProtocol({
                     href="/api/cv"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 font-mono text-[11px] text-telemetryGreen hover:underline"
+                    className="shrink-0 font-mono text-[11px] text-[#2D5A3F] hover:underline"
                   >
                     Preview ↗
                   </a>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <label className="tactile-btn flex-1 cursor-pointer rounded-xl border border-telemetryGreen/40 bg-telemetryGreen/10 px-3 py-2 text-center font-mono text-xs font-semibold text-telemetryGreen hover:bg-telemetryGreen/20">
+                  <label className="tactile-btn flex-1 cursor-pointer rounded-xl border border-[#2D5A3F]/40 bg-[#2D5A3F]/10 px-3 py-2 text-center font-mono text-xs font-semibold text-[#2D5A3F] hover:bg-[#2D5A3F]/20">
                     <input
                       type="file"
                       accept="application/pdf,.pdf"
@@ -909,7 +909,7 @@ export default function OwnerProtocol({
                       type="button"
                       onClick={handleCvReset}
                       disabled={cvUploading}
-                      className="rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-zinc-400 hover:border-rose-500/40 hover:text-rose-300"
+                      className="rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#5A554E] hover:border-rose-500/40 hover:text-rose-300"
                     >
                       Reset
                     </button>
@@ -918,12 +918,12 @@ export default function OwnerProtocol({
               </div>
 
               {/* (c) Sketchbook Photo Upload (@framesbyabhii) */}
-              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+              <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-filmAmber">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B83A2D]">
                     Sketchbook Upload (@framesbyabhii)
                   </span>
-                  <span className="font-mono text-[10px] text-zinc-500">JPG / PNG</span>
+                  <span className="font-mono text-[10px] text-[#5A554E]">JPG / PNG</span>
                 </div>
 
                 <input
@@ -931,10 +931,10 @@ export default function OwnerProtocol({
                   value={sketchCaption}
                   onChange={(e) => setSketchCaption(e.target.value)}
                   placeholder="Optional title (e.g. Charcoal Study #4)"
-                  className="w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                  className="w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                 />
 
-                <label className="tactile-btn block cursor-pointer rounded-xl border border-filmAmber/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs font-semibold text-filmAmber hover:bg-amber-500/20">
+                <label className="tactile-btn block cursor-pointer rounded-xl border border-[#B83A2D]/40 bg-[#B83A2D]/10 px-3 py-2 text-center font-mono text-xs font-semibold text-[#B83A2D] hover:bg-[#B83A2D]/15">
                   <input
                     type="file"
                     accept="image/*"
@@ -950,9 +950,9 @@ export default function OwnerProtocol({
                     {sketches.map((sk) => (
                       <div
                         key={sk.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-1.5"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-1.5"
                       >
-                        <span className="truncate text-zinc-300">{sk.filename}</span>
+                        <span className="truncate text-[#1F1D1A]">{sk.filename}</span>
                         <button
                           type="button"
                           onClick={() => handleDeleteSketch(sk.id)}
@@ -969,9 +969,9 @@ export default function OwnerProtocol({
               {/* (d) "Now" Status Strip Editor */}
               <form
                 onSubmit={handleSaveNow}
-                className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-2.5"
+                className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4 space-y-2.5"
               >
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#5A554E]">
                   &ldquo;Now&rdquo; Status Strip
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -980,34 +980,34 @@ export default function OwnerProtocol({
                     value={nowForm.reading}
                     onChange={(e) => setNowForm((f) => ({ ...f, reading: e.target.value }))}
                     placeholder="Reading..."
-                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                    className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-2.5 py-1.5 text-xs text-[#1F1D1A] focus:border-[#2D5A3F] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={nowForm.listening}
                     onChange={(e) => setNowForm((f) => ({ ...f, listening: e.target.value }))}
                     placeholder="Listening..."
-                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                    className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-2.5 py-1.5 text-xs text-[#1F1D1A] focus:border-[#2D5A3F] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={nowForm.studying}
                     onChange={(e) => setNowForm((f) => ({ ...f, studying: e.target.value }))}
                     placeholder="Studying..."
-                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                    className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-2.5 py-1.5 text-xs text-[#1F1D1A] focus:border-[#2D5A3F] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={nowForm.building}
                     onChange={(e) => setNowForm((f) => ({ ...f, building: e.target.value }))}
                     placeholder="Building..."
-                    className="rounded-lg border border-hairline bg-studioSurface px-2.5 py-1.5 text-xs text-archiveCream focus:border-telemetryGreen focus:outline-none"
+                    className="rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-2.5 py-1.5 text-xs text-[#1F1D1A] focus:border-[#2D5A3F] focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={nowSaving}
-                  className="w-full rounded-lg border border-hairline bg-studioSurface py-1.5 font-mono text-[11px] font-semibold text-telemetryGreen hover:border-telemetryGreen/40"
+                  className="w-full rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] py-1.5 font-mono text-[11px] font-semibold text-[#2D5A3F] hover:border-[#2D5A3F]/40"
                 >
                   {nowSaving ? "Saving..." : "Update Now Strip"}
                 </button>
@@ -1016,27 +1016,27 @@ export default function OwnerProtocol({
               {/* Destination Switcher */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5A554E]">
                     {editingId ? "Edit Engineering Entry" : "Publish New Entry Live"}
                   </span>
                   {editingId && (
                     <button
                       type="button"
                       onClick={resetProjectForm}
-                      className="font-mono text-[10px] text-zinc-400 hover:text-archiveCream"
+                      className="font-mono text-[10px] text-[#5A554E] hover:text-[#1F1D1A]"
                     >
                       Cancel Edit
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-2 rounded-xl border border-hairline bg-filmBlack p-1">
+                <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-1">
                   <button
                     type="button"
                     onClick={() => setMode("project")}
                     className={`rounded-lg py-2 font-mono text-xs font-semibold transition-colors ${
                       mode === "project"
-                        ? "bg-studioElevated text-telemetryGreen"
-                        : "text-zinc-400 hover:text-archiveCream"
+                        ? "bg-[#EDE8DA] text-[#2D5A3F]"
+                        : "text-[#5A554E] hover:text-[#1F1D1A]"
                     }`}
                   >
                     01 / Engineering
@@ -1046,8 +1046,8 @@ export default function OwnerProtocol({
                     onClick={() => setMode("personal")}
                     className={`rounded-lg py-2 font-mono text-xs font-semibold transition-colors ${
                       mode === "personal"
-                        ? "bg-studioElevated text-filmAmber"
-                        : "text-zinc-400 hover:text-archiveCream"
+                        ? "bg-[#EDE8DA] text-[#B83A2D]"
+                        : "text-[#5A554E] hover:text-[#1F1D1A]"
                     }`}
                   >
                     03 / Personal Side
@@ -1058,12 +1058,12 @@ export default function OwnerProtocol({
               {/* Publish Form */}
               <form
                 onSubmit={handlePublish}
-                className="space-y-3.5 rounded-xl border border-hairline bg-filmBlack p-4"
+                className="space-y-3.5 rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4"
               >
                 {mode === "project" ? (
                   <>
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Engineering Project Title
                       </label>
                       <input
@@ -1072,24 +1072,24 @@ export default function OwnerProtocol({
                         value={projTitle}
                         onChange={(e) => setProjTitle(e.target.value)}
                         placeholder="e.g. Distributed Rate Limiter in .NET 9"
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Year / Badge
                         </label>
                         <input
                           type="text"
                           value={projBadge}
                           onChange={(e) => setProjBadge(e.target.value)}
-                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Role / Subtitle
                         </label>
                         <input
@@ -1097,13 +1097,13 @@ export default function OwnerProtocol({
                           value={projSubtitle}
                           onChange={(e) => setProjSubtitle(e.target.value)}
                           placeholder="Backend Architecture"
-                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         One-Line Summary
                       </label>
                       <input
@@ -1111,12 +1111,12 @@ export default function OwnerProtocol({
                         value={projSummary}
                         onChange={(e) => setProjSummary(e.target.value)}
                         placeholder="High-throughput asynchronous event gateway..."
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Pipeline Nodes (use -&gt; between steps)
                       </label>
                       <input
@@ -1124,13 +1124,13 @@ export default function OwnerProtocol({
                         value={projPipeline}
                         onChange={(e) => setProjPipeline(e.target.value)}
                         placeholder="Webhook Ingest (HMAC) -> BoundedChannel (202) -> ..."
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5 items-end">
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Highlight Pill (Emerald)
                         </label>
                         <input
@@ -1138,10 +1138,10 @@ export default function OwnerProtocol({
                           value={projHighlightBadge}
                           onChange={(e) => setProjHighlightBadge(e.target.value)}
                           placeholder="PRODUCTION • <1MS"
-                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
-                      <label className="flex items-center gap-2 rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={projFeatured}
@@ -1153,7 +1153,7 @@ export default function OwnerProtocol({
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Callout Strip (Optional)
                       </label>
                       <input
@@ -1161,24 +1161,24 @@ export default function OwnerProtocol({
                         value={projCallout}
                         onChange={(e) => setProjCallout(e.target.value)}
                         placeholder="75% Token Reduction • Smart retry loops"
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Stack Tags (comma-separated)
                       </label>
                       <input
                         type="text"
                         value={projTags}
                         onChange={(e) => setProjTags(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Problem
                       </label>
                       <textarea
@@ -1186,12 +1186,12 @@ export default function OwnerProtocol({
                         value={projProblem}
                         onChange={(e) => setProjProblem(e.target.value)}
                         placeholder="What bottleneck or failure mode did this solve?"
-                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Solution
                       </label>
                       <textarea
@@ -1199,12 +1199,12 @@ export default function OwnerProtocol({
                         value={projSolution}
                         onChange={(e) => setProjSolution(e.target.value)}
                         placeholder="How did you architect the solution?"
-                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Impact
                       </label>
                       <textarea
@@ -1212,13 +1212,13 @@ export default function OwnerProtocol({
                         value={projImpact}
                         onChange={(e) => setProjImpact(e.target.value)}
                         placeholder="Measurable latency, scale, or reliability result..."
-                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Live URL
                         </label>
                         <input
@@ -1226,11 +1226,11 @@ export default function OwnerProtocol({
                           value={projLiveUrl}
                           onChange={(e) => setProjLiveUrl(e.target.value)}
                           placeholder="https://..."
-                          className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                          className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           GitHub URL
                         </label>
                         <input
@@ -1238,7 +1238,7 @@ export default function OwnerProtocol({
                           value={projGithubUrl}
                           onChange={(e) => setProjGithubUrl(e.target.value)}
                           placeholder="https://github.com/..."
-                          className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                          className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1246,7 +1246,7 @@ export default function OwnerProtocol({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="tactile-btn w-full rounded-xl bg-telemetryGreen px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-emerald-400 disabled:opacity-60"
+                      className="tactile-btn w-full rounded-xl bg-[#2D5A3F] px-4 py-2.5 font-mono text-xs font-bold text-[#F5F1E6] hover:bg-[#234731] disabled:opacity-60"
                     >
                       {submitting
                         ? "Saving to Supabase..."
@@ -1258,7 +1258,7 @@ export default function OwnerProtocol({
                 ) : (
                   <>
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Sketch, Poem or Note Title
                       </label>
                       <input
@@ -1267,37 +1267,37 @@ export default function OwnerProtocol({
                         value={persTitle}
                         onChange={(e) => setPersTitle(e.target.value)}
                         placeholder="e.g. Rain Over Kyoto Station (Charcoal Study)"
-                        className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Category
                         </label>
                         <input
                           type="text"
                           value={persBadge}
                           onChange={(e) => setPersBadge(e.target.value)}
-                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                        <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                           Medium / Subtitle
                         </label>
                         <input
                           type="text"
                           value={persMeta}
                           onChange={(e) => setPersMeta(e.target.value)}
-                          className="mt-1.5 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-mono text-xs text-archiveCream focus:border-filmAmber focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-mono text-xs text-[#1F1D1A] focus:border-[#B83A2D] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Shayari Couplet / Quote (Optional)
                       </label>
                       <textarea
@@ -1305,12 +1305,12 @@ export default function OwnerProtocol({
                         value={persVerse}
                         onChange={(e) => setPersVerse(e.target.value)}
                         placeholder="Write a couplet or sketchbook excerpt..."
-                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 font-shayari italic text-sm text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 font-shayari italic text-sm text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-mono text-[11px] font-semibold uppercase text-zinc-400">
+                      <label className="block font-mono text-[11px] font-semibold uppercase text-[#5A554E]">
                         Story / Reflection
                       </label>
                       <textarea
@@ -1318,14 +1318,14 @@ export default function OwnerProtocol({
                         value={persStory}
                         onChange={(e) => setPersStory(e.target.value)}
                         placeholder="Share the story behind this sketch, painting, or verse..."
-                        className="mt-1 w-full rounded-xl border border-hairline bg-studioSurface px-3 py-2 text-xs text-archiveCream placeholder-zinc-600 focus:border-filmAmber focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2 text-xs text-[#1F1D1A] placeholder-[#5A554E]/60 focus:border-[#B83A2D] focus:outline-none"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="tactile-btn w-full rounded-xl bg-filmAmber px-4 py-2.5 font-mono text-xs font-bold text-filmBlack hover:bg-amber-400 disabled:opacity-60"
+                      className="tactile-btn w-full rounded-xl bg-[#B83A2D] px-4 py-2.5 font-mono text-xs font-bold text-[#F5F1E6] hover:bg-[#9E2F23] disabled:opacity-60"
                     >
                       {submitting ? "Publishing..." : "Publish to Section 03 →"}
                     </button>
@@ -1334,16 +1334,16 @@ export default function OwnerProtocol({
               </form>
 
               {/* Manage Live Entries */}
-              <div className="rounded-xl border border-hairline bg-filmBlack p-4 space-y-3">
+              <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5A554E]">
                     Manage Live Entries
                   </span>
                   <button
                     type="button"
                     onClick={handleSeed}
                     disabled={seeding}
-                    className="font-mono text-[10px] text-zinc-400 hover:text-telemetryGreen underline underline-offset-4"
+                    className="font-mono text-[10px] text-[#5A554E] hover:text-[#2D5A3F] underline underline-offset-4"
                   >
                     {seeding ? "Seeding..." : "Sync Defaults to DB"}
                   </button>
@@ -1353,24 +1353,24 @@ export default function OwnerProtocol({
                   {projects.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2"
                     >
                       <div className="truncate">
-                        <p className="font-medium text-zinc-200 truncate">{p.name}</p>
-                        <p className="font-mono text-[10px] text-telemetryGreen">01 / Engineering</p>
+                        <p className="font-medium text-[#1F1D1A] truncate">{p.name}</p>
+                        <p className="font-mono text-[10px] text-[#2D5A3F]">01 / Engineering</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => startEditProject(p)}
-                          className="rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-zinc-300 hover:border-filmAmber/50 hover:text-filmAmber"
+                          className="rounded border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 px-2 py-1 font-mono text-[10px] text-[#1F1D1A] hover:border-[#B83A2D]/50 hover:text-[#B83A2D]"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteProject(p.id)}
-                          className="rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
+                          className="rounded border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
                         >
                           Delete
                         </button>
@@ -1381,16 +1381,16 @@ export default function OwnerProtocol({
                   {personalEntries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-studioSurface px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#1F1D1A]/15 bg-[#F5F1E6] px-3 py-2"
                     >
                       <div className="truncate">
-                        <p className="font-medium text-zinc-200 truncate">{entry.title}</p>
-                        <p className="font-mono text-[10px] text-filmAmber">03 / Personal</p>
+                        <p className="font-medium text-[#1F1D1A] truncate">{entry.title}</p>
+                        <p className="font-mono text-[10px] text-[#B83A2D]">03 / Personal</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeletePersonal(entry.id)}
-                        className="shrink-0 rounded border border-hairline bg-filmBlack px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
+                        className="shrink-0 rounded border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 px-2 py-1 font-mono text-[10px] text-rose-400 hover:border-rose-500/40"
                       >
                         Delete
                       </button>
@@ -1403,9 +1403,9 @@ export default function OwnerProtocol({
         </div>
 
         {/* Drawer Footer */}
-        <div className="mt-6 border-t border-hairline pt-4 font-mono text-[11px] text-zinc-500 flex items-center justify-between">
+        <div className="mt-6 border-t border-[#1F1D1A]/15 pt-4 font-mono text-[11px] text-[#5A554E] flex items-center justify-between">
           <span>Abhishek Nikam &bull; OwnerProtocol</span>
-          <span className={isUnlocked ? "text-telemetryGreen font-semibold" : "text-zinc-500"}>
+          <span className={isUnlocked ? "text-[#2D5A3F] font-semibold" : "text-[#5A554E]"}>
             {isUnlocked ? "UNLOCKED" : "LOCKED"}
           </span>
         </div>

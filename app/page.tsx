@@ -34,15 +34,32 @@ export default function Home() {
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
+
   const selectKey = useCallback(
-    (key: MacroSectionKey, scrollToContent = false) => {
+    (key: MacroSectionKey, scrollToContent = true, delayMs = 200) => {
       playSwitchThock(audioCtxRef, muted);
       setActiveKey(key);
-      if (scrollToContent && contentRef.current) {
-        contentRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!scrollToContent) return;
+
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      const doScroll = () => {
+        contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      if (delayMs > 0) {
+        scrollTimerRef.current = setTimeout(doScroll, delayMs);
+      } else {
+        doScroll();
       }
     },
     [muted]
@@ -239,7 +256,7 @@ export default function Home() {
       {/* FULL-SCREEN 3D MACRO-PAD HERO */}
       <MacroPadHero
         activeKey={activeKey}
-        onSelectKey={(k) => selectKey(k, false)}
+        onSelectKey={(k) => selectKey(k, true, 220)}
         ownerUnlocked={ownerUnlocked}
         onOpenOwner={() => setOwnerOpen(true)}
         onOpenInteractive={() => setInteractiveOpen(true)}
@@ -261,7 +278,7 @@ export default function Home() {
                 <button
                   key={k.id}
                   type="button"
-                  onClick={() => selectKey(k.id)}
+                  onClick={() => selectKey(k.id, true, 0)}
                   className={`tactile-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
                     isCurrent
                       ? k.id === "CONTACT"

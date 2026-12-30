@@ -8,8 +8,10 @@ import {
   ExternalLink,
   Github,
   ArrowRight,
+  Plus,
+  Pencil,
 } from "lucide-react";
-import type { PortfolioViewData } from "@/hooks/usePortfolioData";
+import type { PortfolioViewData, EditorialProject } from "@/hooks/usePortfolioData";
 import type { MacroSectionKey } from "./MacroPadHero";
 import EngineeringSection from "./EngineeringSection";
 import ExperienceSection from "./ExperienceSection";
@@ -25,6 +27,9 @@ interface Props {
   onCopyEmail: () => void;
   onCopyPitch: () => void;
   onTrackCv: () => void;
+  ownerUnlocked?: boolean;
+  onAddProject?: () => void;
+  onEditProject?: (project: EditorialProject) => void;
 }
 
 const HOME_TAGS = [".NET 9", "Angular 19", "PostgreSQL", "SQL Server", "Claude Code"];
@@ -38,9 +43,12 @@ export default function MacroPadSections({
   onCopyEmail,
   onCopyPitch,
   onTrackCv,
+  ownerUnlocked,
+  onAddProject,
+  onEditProject,
 }: Props) {
   const workProjects = data.projects.filter(
-    (p) => p.id === "vigilhook" || p.id === "multi-agent-support"
+    (p) => p.id === "vigilhook" || p.id === "multi-agent-support" || p.featured
   );
 
   return (
@@ -158,6 +166,16 @@ export default function MacroPadSections({
                     All Engineering Projects
                   </h2>
                 </div>
+                {ownerUnlocked && onAddProject && (
+                  <button
+                    type="button"
+                    onClick={onAddProject}
+                    className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-[#2D5A3F]/35 bg-[#2D5A3F]/10 px-3.5 py-2 font-mono text-xs font-semibold text-[#2D5A3F] hover:bg-[#2D5A3F]/20 transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Project</span>
+                  </button>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -179,6 +197,17 @@ export default function MacroPadSections({
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
+                          {ownerUnlocked && onEditProject && (
+                            <button
+                              type="button"
+                              onClick={() => onEditProject(p)}
+                              aria-label={`Edit ${p.name}`}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#1F1D1A]/15 bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5A554E] hover:border-[#B83A2D]/40 hover:text-[#B83A2D] transition-colors"
+                            >
+                              <Pencil className="h-2.5 w-2.5" />
+                              <span>Edit</span>
+                            </button>
+                          )}
                           {p.live && (
                             <a
                               href={p.live}

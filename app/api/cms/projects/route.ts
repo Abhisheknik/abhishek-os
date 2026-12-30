@@ -3,10 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import { checkOwnerAuth } from "@/lib/cms-auth";
 
 function adminClient() {
-  return createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY!
-  );
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key);
 }
 
 export async function GET() {
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       .replace(/^-|-$/g, "") ||
     `project-${Date.now()}`;
   const sb = adminClient();
+  if (!sb) return NextResponse.json({ error: "Supabase not configured" }, { status: 500 });
 
   const existingTech =
     body.tech && typeof body.tech === "object" && !Array.isArray(body.tech)
@@ -97,6 +98,7 @@ export async function DELETE(request: Request) {
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   const sb = adminClient();
+  if (!sb) return NextResponse.json({ error: "Supabase not configured" }, { status: 500 });
   const { error } = await sb.from("portfolio_projects").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });

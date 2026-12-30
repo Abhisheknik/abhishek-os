@@ -24,6 +24,7 @@ export default function Home() {
   const [interactiveOpen, setInteractiveOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [ownerUnlocked, setOwnerUnlocked] = useState(false);
+  const [ownerAction, setOwnerAction] = useState<"new-project" | { editProject: EditorialProject } | null>(null);
   const [darkMode, setDarkMode] = useState(false);
   const [nowStatus, setNowStatus] = useState({
     reading: "White Nights (Dostoevsky)",
@@ -318,6 +319,15 @@ export default function Home() {
             onCopyEmail={copyEmail}
             onCopyPitch={copyPitch}
             onTrackCv={() => trackEvent("cv_download")}
+            ownerUnlocked={ownerUnlocked}
+            onAddProject={() => {
+              setOwnerAction("new-project");
+              setOwnerOpen(true);
+            }}
+            onEditProject={(project) => {
+              setOwnerAction({ editProject: project });
+              setOwnerOpen(true);
+            }}
           />
         </main>
       </div>
@@ -423,6 +433,8 @@ export default function Home() {
         onLocalPersonalDelete={handleLocalPersonalDelete}
         nowStatus={nowStatus}
         onNowUpdate={setNowStatus}
+        initialAction={ownerAction}
+        onActionHandled={() => setOwnerAction(null)}
       />
     </>
   );

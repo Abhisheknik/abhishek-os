@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { EditorialProject, PipelineStep } from "@/types";
 import type { PersonalEntry } from "@/data/portfolio";
 
@@ -86,6 +86,8 @@ interface Props {
   onLocalPersonalDelete?: (id: string) => void;
   nowStatus?: { reading: string; listening: string; studying: string; building: string };
   onNowUpdate?: (status: { reading: string; listening: string; studying: string; building: string }) => void;
+  initialAction?: "new-project" | { editProject: EditorialProject } | null;
+  onActionHandled?: () => void;
 }
 
 type PublishMode = "project" | "personal";
@@ -104,6 +106,8 @@ export default function OwnerProtocol({
   onLocalPersonalDelete,
   nowStatus,
   onNowUpdate,
+  initialAction,
+  onActionHandled,
 }: Props) {
   const [phrase, setPhrase] = useState("");
   const [passInput, setPassInput] = useState("");
@@ -113,6 +117,7 @@ export default function OwnerProtocol({
   const [mode, setMode] = useState<PublishMode>("project");
   const [submitting, setSubmitting] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const projectFormRef = useRef<HTMLDivElement>(null);
 
   // Project form state
   const [editingId, setEditingId] = useState<string>("");
@@ -235,6 +240,17 @@ export default function OwnerProtocol({
 
   const isUnlocked = Boolean(phrase);
 
+  useEffect(() => {
+    if (!open || !isUnlocked || !initialAction) return;
+    if (initialAction === "new-project") {
+      startNewProject();
+    } else if ("editProject" in initialAction) {
+      startEditProject(initialAction.editProject);
+    }
+    onActionHandled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, isUnlocked, initialAction]);
+
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     const candidate = passInput.trim();
@@ -300,6 +316,18 @@ export default function OwnerProtocol({
     setProjGithubUrl("");
   };
 
+  const scrollToProjectForm = () => {
+    setTimeout(() => {
+      projectFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
+
+  const startNewProject = () => {
+    setMode("project");
+    resetProjectForm();
+    scrollToProjectForm();
+  };
+
   const startEditProject = (p: EditorialProject) => {
     setMode("project");
     setEditingId(p.id);
@@ -317,6 +345,7 @@ export default function OwnerProtocol({
     setProjImpact(p.impact || "");
     setProjLiveUrl(p.live || "");
     setProjGithubUrl(p.github || "");
+    scrollToProjectForm();
   };
 
   const handlePublish = async (e: React.FormEvent) => {
@@ -1014,7 +1043,7 @@ export default function OwnerProtocol({
               </form>
 
               {/* Destination Switcher */}
-              <div>
+              <div ref={projectFormRef}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5A554E]">
                     {editingId ? "Edit Engineering Entry" : "Publish New Entry Live"}
@@ -1335,18 +1364,27 @@ export default function OwnerProtocol({
 
               {/* Manage Live Entries */}
               <div className="rounded-xl border border-[#1F1D1A]/15 bg-[#EDE8DA]/60 p-4 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5A554E]">
                     Manage Live Entries
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleSeed}
-                    disabled={seeding}
-                    className="font-mono text-[10px] text-[#5A554E] hover:text-[#2D5A3F] underline underline-offset-4"
-                  >
-                    {seeding ? "Seeding..." : "Sync Defaults to DB"}
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={startNewProject}
+                      className="rounded-lg border border-[#2D5A3F]/30 bg-[#2D5A3F]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#2D5A3F] hover:bg-[#2D5A3F]/20 transition-colors"
+                    >
+                      + Add Project
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSeed}
+                      disabled={seeding}
+                      className="font-mono text-[10px] text-[#5A554E] hover:text-[#2D5A3F] underline underline-offset-4"
+                    >
+                      {seeding ? "Seeding..." : "Sync Defaults to DB"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-2 text-xs">
